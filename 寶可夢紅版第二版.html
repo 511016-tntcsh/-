@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>口袋怪獸：紅蓮冒險 - 復古掌機 RPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 16-bit GBA 火紅版全彩視覺主題 */
+            --gb-lightest: #f8fafc;
+            --gb-light: #cbd5e1;
+            --gb-dark: #b91c1c;
+            --gb-darkest: #1e293b;
+            --shell-red: #b91c1c;
+            --shell-crimson: #7f1d1d;
+            --shell-gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'DotGothic16', monospace;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b, #090d16 80%);
+            margin: 0;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 掌機外殼設計：GBA 火紅特仕版金屬質感 */
+        .gameboy-shell {
+            background: linear-gradient(155deg, #dc2626 0%, #991b1b 55%, #651010 100%);
+            border-radius: 22px 22px 68px 22px;
+            box-shadow: 
+                -4px -4px 12px rgba(255, 180, 180, 0.25),
+                12px 18px 36px rgba(0, 0, 0, 0.75),
+                inset 0 2px 5px rgba(255, 255, 255, 0.45),
+                inset -5px -6px 12px rgba(40, 0, 0, 0.6);
+            padding: 18px 22px 30px 22px;
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #450a0a;
+            position: relative;
+        }
+
+        /* 螢幕外框 */
+        .screen-bezel {
+            background: linear-gradient(180deg, #1e293b, #0f172a);
+            border-radius: 14px 14px 40px 14px;
+            padding: 14px 22px 20px 22px;
+            width: 100%;
+            box-shadow: 
+                inset 0 2px 6px rgba(0, 0, 0, 0.9),
+                0 2px 4px rgba(255, 255, 255, 0.2);
+            border: 2px solid #334155;
+            position: relative;
+        }
+
+        .bezel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 9px;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+
+        .bezel-lines {
+            flex: 1;
+            height: 4px;
+            border-top: 1.5px solid #ef4444;
+            border-bottom: 1.5px solid #f59e0b;
+            margin: 0 8px;
+        }
+
+        .battery-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 8px;
+            color: #94a3b8;
+            position: absolute;
+            left: 6px;
+            top: 42%;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .battery-led {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22c55e;
+            box-shadow: 0 0 8px #4ade80, 0 0 12px #22c55e;
+            animation: pulseLed 2s infinite;
+        }
+
+        @keyframes pulseLed {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* 遊戲主畫布容器 */
+        .lcd-screen {
+            background-color: #86efac;
+            border: 3px solid #020617;
+            border-radius: 4px;
+            width: 100%;
+            aspect-ratio: 10 / 9;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+            image-rendering: pixelated;
+            transition: filter 0.25s ease;
+        }
+
+        /* 經典黑白掌機濾鏡模式 */
+        .lcd-screen.bw-mode {
+            filter: grayscale(100%) contrast(125%) brightness(102%);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* 細膩玻璃反光與微點陣質感 */
+        .lcd-overlay {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 42%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.04) 50%);
+            background-size: 100% 100%, 100% 2px;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            align-self: flex-start;
+            margin-top: 6px;
+            margin-left: 4px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #fef3c7;
+            text-shadow: 1px 2px 0 #450a0a;
+            font-style: italic;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-logo span {
+            font-family: 'DotGothic16', monospace;
+            font-style: normal;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fde047;
+        }
+
+        /* 實體按鍵區 */
+        .controls-area {
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px;
+        }
+
+        /* 十字方向鍵 */
+        .dpad {
+            position: relative;
+            width: 104px;
+            height: 104px;
+        }
+
+        .dpad-btn {
+            position: absolute;
+            background: linear-gradient(145deg, #334155, #1e293b);
+            border: 1px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #090d16, inset 0 1px 2px rgba(255,255,255,0.25);
+            transition: transform 0.05s;
+        }
+
+        .dpad-btn:active, .dpad-btn.active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #090d16;
+            background: #0f172a;
+        }
+
+        .dpad-up { top: 0; left: 34px; width: 36px; height: 36px; border-radius: 6px 6px 0 0; }
+        .dpad-down { bottom: 0; left: 34px; width: 36px; height: 36px; border-radius: 0 0 6px 6px; }
+        .dpad-left { top: 34px; left: 0; width: 36px; height: 36px; border-radius: 6px 0 0 6px; }
+        .dpad-right { top: 34px; right: 0; width: 36px; height: 36px; border-radius: 0 6px 6px 0; }
+        .dpad-center {
+            position: absolute;
+            top: 34px; left: 34px;
+            width: 36px; height: 36px;
+            background: #1e293b;
+            pointer-events: none;
+        }
+        .dpad-center::after {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0f172a, #334155);
+        }
+
+        /* A / B 按鍵：黃金特仕版按鈕 */
+        .ab-buttons {
+            display: flex;
+            gap: 16px;
+            transform: rotate(-24deg);
+            margin-right: 6px;
+        }
+
+        .ab-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ab-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fcd34d, #d97706);
+            border: 2px solid #78350f;
+            box-shadow: 0 5px 0 #451a03, 0 7px 12px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: transform 0.05s;
+        }
+
+        .ab-btn:active, .ab-btn.active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #451a03;
+        }
+
+        .ab-label {
+            margin-top: 6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #fef3c7;
+            text-shadow: 1px 1px 0 #450a0a;
+            font-weight: bold;
+        }
+
+        /* Select / Start 系統按鈕 */
+        .meta-buttons {
+            display: flex;
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .meta-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: rotate(-24deg);
+        }
+
+        .meta-btn {
+            width: 44px;
+            height: 12px;
+            border-radius: 8px;
+            background: #334155;
+            border: 1px solid #0f172a;
+            box-shadow: 0 2px 0 #090d16;
+            cursor: pointer;
+        }
+
+        .meta-btn:active {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        .meta-label {
+            margin-top: 4px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: #fde68a;
+            text-shadow: 1px 1px 0 #450a0a;
+        }
+
+        /* 揚聲器開孔 */
+        .speaker-grille {
+            align-self: flex-end;
+            display: flex;
+            gap: 6px;
+            transform: rotate(-28deg);
+            margin-top: -8px;
+            margin-right: 4px;
+        }
+
+        .speaker-slot {
+            width: 5px;
+            height: 36px;
+            background: #450a0a;
+            border-radius: 3px;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        @media (min-width: 640px) {
+            .gameboy-shell {
+                max-width: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gameboy-shell">
+        <!-- 螢幕區 -->
+        <div class="screen-bezel">
+            <div class="bezel-header">
+                <div class="bezel-lines"></div>
+                <span>DOT MATRIX WITH STEREO SOUND</span>
+                <div class="bezel-lines"></div>
+            </div>
+            <div class="battery-indicator">
+                <div class="battery-led"></div>
+                <span>BATTERY</span>
+            </div>
+            <div class="lcd-screen">
+                <canvas id="gameCanvas" width="320" height="288"></canvas>
+                <div class="lcd-overlay"></div>
+            </div>
+        </div>
+
+        <!-- 掌機標誌與音效狀態 -->
+        <div class="w-full flex justify-between items-center px-1 mt-2 gap-1">
+            <div class="brand-logo">POCKET BOY <span>火紅特仕版</span></div>
+            <div class="flex items-center gap-1.5">
+                <button id="bwToggleBtn" class="text-xs px-2 py-1 rounded-full bg-stone-900/90 text-stone-200 border border-stone-400/50 hover:bg-stone-800 transition shadow">
+                     monochrome 畫面: 全彩
+                </button>
+                <button id="audioToggleBtn" class="text-xs px-2 py-1 rounded-full bg-amber-950/80 text-amber-200 border border-amber-500/40 hover:bg-amber-900 transition shadow">
+                    🔊 音效: 開
+                </button>
+            </div>
+        </div>
+
+        <!-- 十字鍵與 A/B 鍵 -->
+        <div class="controls-area">
+            <div class="dpad">
+                <button class="dpad-btn dpad-up" data-key="ArrowUp" aria-label="上"></button>
+                <button class="dpad-btn dpad-down" data-key="ArrowDown" aria-label="下"></button>
+                <button class="dpad-btn dpad-left" data-key="ArrowLeft" aria-label="左"></button>
+                <button class="dpad-btn dpad-right" data-key="ArrowRight" aria-label="右"></button>
+                <div class="dpad-center"></div>
+            </div>
+
+            <div class="ab-buttons">
+                <div class="ab-wrapper">
+                    <button class="ab-btn" data-key="KeyX" aria-label="B鍵"></button>
+                    <span class="ab-label">B</span>
+                </div>
+                <div class="ab-wrapper" style="margin-top: -16px;">
+                    <button class="ab-btn" data-key="KeyZ" aria-label="A鍵"></button>
+                    <span class="ab-label">A</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Select / Start -->
+        <div class="meta-buttons">
+            <div class="meta-wrapper">
+                <button class="meta-btn" id="btnSelect" aria-label="選擇"></button>
+                <span class="meta-label">隊伍/切換</span>
+            </div>
+            <div class="meta-wrapper">
+                <button class="meta-btn" id="btnSave" aria-label="存檔"></button>
+                <span class="meta-label">紀錄存檔</span>
+            </div>
+            <div class="meta-wrapper">
+                <button class="meta-btn" id="btnStart" aria-label="開始"></button>
+                <span class="meta-label">音樂切換</span>
+            </div>
+        </div>
+
+        <!-- 揚聲器裝飾 -->
+        <div class="speaker-grille">
+            <div class="speaker-slot"></div>
+            <div class="speaker-slot"></div>
+            <div class="speaker-slot"></div>
+            <div class="speaker-slot"></div>
+            <div class="speaker-slot"></div>
+        </div>
+    </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/**
+ * ============================================================================
+ * 《口袋怪獸：紅蓮冒險》 - 經典 Game Boy 風格網頁 RPG
+ * 包含：雲端存檔讀檔、8-bit Web Audio 音效合成、像素精靈圖繪製、回合制戰鬥系統
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 0. 雲端存檔系統初始化 (Firestore)
+// ----------------------------------------------------------------------------
+let db = null;
+let auth = null;
+let currentUser = null;
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+const saveSystem = {
+    hasSave: false,
+    savedSummary: null,
+    isBusy: false,
+
+    async init() {
+        try {
+            if (typeof __firebase_config === 'undefined') return;
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                currentUser = cred.user;
+            } else {
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+            }
+            await this.checkExistingSave();
+        } catch (err) {
+            console.error('存檔服務初始化失敗:', err);
+        }
+    },
+
+    async checkExistingSave() {
+        if (!db || !currentUser) return;
+        try {
+            const saveRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saves', 'slot1');
+            const snap = await getDoc(saveRef);
+            if (snap.exists()) {
+                const data = snap.data();
+                this.hasSave = true;
+                this.savedSummary = data;
+                state.titleCursor = 0; // 預設指向「繼續冒險」
+            }
+        } catch (err) {
+            console.error('讀取存檔資訊失敗:', err);
+        }
+    },
+
+    async saveGame() {
+        if (this.isBusy) return;
+        if (!db || !currentUser) {
+            audio.playBump();
+            showDialogue('目前處於離線模式，無法連線至存檔伺服器！');
+            return;
+        }
+        if (state.mode !== 'OVERWORLD' || state.player.party.length === 0) {
+            audio.playBump();
+            return;
+        }
+
+        this.isBusy = true;
+        audio.playSelect();
+        showDialogue('正在寫入冒險紀錄，請勿關閉電源...');
+
+        try {
+            const payload = {
+                player: {
+                    x: state.player.x,
+                    y: state.player.y,
+                    dir: state.player.dir,
+                    party: state.player.party,
+                    bag: state.player.bag,
+                    badges: state.player.badges
+                },
+                gymLeaderDefeated: state.gymLeaderDefeated,
+                updatedAt: Date.now()
+            };
+            const saveRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'saves', 'slot1');
+            await setDoc(saveRef, payload);
+
+            this.hasSave = true;
+            this.savedSummary = payload;
+            this.isBusy = false;
+            audio.playHeal();
+            const lead = state.player.party[0];
+            showDialogue(`存檔完成！已記錄 ${lead.name}(Lv.${lead.level}) 與夥伴們的冒險進度！`);
+        } catch (err) {
+            this.isBusy = false;
+            audio.playBump();
+            showDialogue('存檔時發生錯誤，請稍後再試！');
+        }
+    },
+
+    loadGame() {
+        if (!this.hasSave || !this.savedSummary) return false;
+        const data = this.savedSummary;
+        state.player.x = data.player.x ?? 9;
+        state.player.y = data.player.y ?? 12;
+        state.player.dir = data.player.dir || 'down';
+        state.player.party = data.player.party || [];
+        state.player.bag = data.player.bag || { potion: 3, pokeball: 5 };
+        state.player.badges = data.player.badges || 0;
+        state.gymLeaderDefeated = Boolean(data.gymLeaderDefeated);
+        return true;
+    }
+};
+
+// ----------------------------------------------------------------------------
+// 2. 遊戲核心資料：全彩像素調色盤、屬性相剋、招式庫、高精細寶可夢圖鑑
+// ----------------------------------------------------------------------------
+
+// 16-bit 全彩像素調色盤字元對照表
+const COLOR_MAP = {
+    '.': null,       // 透明
+    'K': '#18181b',  // 深炭黑輪廓線
+    'W': '#ffffff',  // 純白高光/眼白
+    'S': '#cbd5e1',  // 銀灰陰影
+    // 火焰 / 暖橘色系 (小火龍)
+    'O': '#fb923c',  // 亮橘主色
+    'R': '#ea580c',  // 深橘陰影
+    'Y': '#fde047',  // 亮黃肚皮/火心
+    'F': '#ef4444',  // 烈焰紅
+    // 水藍 / 龜殼色系 (傑尼龜)
+    'B': '#38bdf8',  // 天空藍主色
+    'D': '#0284c7',  // 深海藍陰影
+    'N': '#b45309',  // 龜殼棕
+    'T': '#fef3c7',  // 龜殼米黃邊緣
+    // 翠綠 / 植物色系 (妙蛙種子)
+    'G': '#4ade80',  // 嫩綠皮膚
+    'E': '#16a34a',  // 深綠斑紋
+    'L': '#15803d',  // 森林綠種子
+    'M': '#86efac',  // 亮綠高光
+    // 電氣 / 皮卡丘色系
+    'P': '#facc15',  // 電氣黃
+    'A': '#ca8a04',  // 暗黃陰影
+    'C': '#f43f5e',  // 腮紅粉紅
+    // 羽翼 / 岩石 / 一般色系
+    'H': '#d97706',  // 褐羽/毛皮
+    'U': '#fef08a',  // 奶油腹部
+    'V': '#a855f7',  // 小拉達紫
+    'I': '#78716c',  // 岩石灰 (大岩蛇)
+    'J': '#44403c',  // 深岩陰影
+    'Q': '#d6d3d1'   // 岩石高光
+};
+
+const TYPE_CHART = {
+    '火': { '草': 2.0, '水': 0.5, '火': 0.5 },
+    '水': { '火': 2.0, '草': 0.5, '水': 0.5 },
+    '草': { '水': 2.0, '火': 0.5, '草': 0.5 },
+    '電': { '水': 2.0, '飛行': 2.0, '草': 0.5, '電': 0.5 },
+    '飛行': { '草': 2.0, '電': 0.5 },
+    '一般': {}
+};
+
+const MOVES = {
+    '抓': { name: '抓', type: '一般', power: 40, acc: 100 },
+    '撞擊': { name: '撞擊', type: '一般', power: 40, acc: 100 },
+    '火花': { name: '火花', type: '火', power: 45, acc: 100 },
+    '水槍': { name: '水槍', type: '水', power: 45, acc: 100 },
+    '藤鞭': { name: '藤鞭', type: '草', power: 45, acc: 100 },
+    '電擊': { name: '電擊', type: '電', power: 45, acc: 100 },
+    '起風': { name: '起風', type: '飛行', power: 40, acc: 100 },
+    '噴射火焰': { name: '噴射火焰', type: '火', power: 75, acc: 100 },
+    '水砲': { name: '水砲', type: '水', power: 75, acc: 100 },
+    '飛葉快刀': { name: '飛葉快刀', type: '草', power: 65, acc: 100 },
+    '十萬伏特': { name: '十萬伏特', type: '電', power: 75, acc: 100 },
+    '岩崩': { name: '岩崩', type: '一般', power: 65, acc: 95 }
+};
+
+// 高精細 18x18 全彩像素精靈圖矩陣
+const SPECIES = {
+    charmander: {
+        id: 'charmander',
+        name: '小火龍',
+        type: '火',
+        baseHp: 39, baseAtk: 52, baseDef: 43, baseSpd: 65,
+        moves: ['抓', '火花'],
+        learnMove: { level: 7, move: '噴射火焰' },
+        desc: '尾巴上的火焰代表牠的生命力，元氣十足！',
+        sprite: [
+            ".....KKKK.........",
+            "....KOOOO K.......",
+            "...KOOOOOOK.......",
+            "..KOOOWKOOOK....KK",
+            "..KOOOKKOOOK...KFF",
+            "...KOOOOOOK...KFYF",
+            "....KRRRRK....KFYK",
+            "...KOOYYOOK....KK.",
+            "..KOOYYYYOOK..KOK.",
+            ".KROOYYYYOORKKOK..",
+            ".KROOYYYYOORKKK...",
+            "..KROOYYOORK......",
+            "...KOOOOOOK.......",
+            "...KOOKKOOK.......",
+            "..KWWK..KWWK......",
+            "..KKK....KKK......"
+        ]
+    },
+    squirtle: {
+        id: 'squirtle',
+        name: '傑尼龜',
+        type: '水',
+        baseHp: 44, baseAtk: 48, baseDef: 65, baseSpd: 43,
+        moves: ['撞擊', '水槍'],
+        learnMove: { level: 7, move: '水砲' },
+        desc: '縮進堅硬龜殼裡保護自己，並噴出強力水柱。',
+        sprite: [
+            "....KKKKK.........",
+            "...KBBBBBK........",
+            "..KBBWKBBBK.......",
+            "..KBBKKBBBK.......",
+            "...KBBBBBK........",
+            "..KTTTTTTKK.......",
+            ".KBBYYYYBNNK......",
+            "KBBBYYYYBNNNK.....",
+            "KBBBYYYYBNNNK.KKK.",
+            ".KBBYYYYBNNNKKBBBK",
+            "..KTTTTTTNNKKBBDBK",
+            "...KBBBBBK..KBBBK.",
+            "..KBBK.KBBK..KKK..",
+            ".KBBK...KBBK......",
+            ".KKK.....KKK......",
+            ".................."
+        ]
+    },
+    bulbasaur: {
+        id: 'bulbasaur',
+        name: '妙蛙種子',
+        type: '草',
+        baseHp: 45, baseAtk: 49, baseDef: 49, baseSpd: 45,
+        moves: ['撞擊', '藤鞭'],
+        learnMove: { level: 7, move: '飛葉快刀' },
+        desc: '背上的綠色種子儲存著陽光能量，會隨成長開花。',
+        sprite: [
+            ".......KKKK.......",
+            "......KLLLLK......",
+            ".....KLLMLLLK.....",
+            "....KLLLLLLLLK....",
+            "..KKKLLLLLLLLK....",
+            ".KGGKKKKKKKKK.....",
+            "KGEGGWKKGGGGGK....",
+            "KGGGGFKKGGEEGK....",
+            "KGGGGGGGGGGGGK....",
+            ".KGGGGGGGGGGK.....",
+            ".KGGKKKKKKGGK.....",
+            "KGGK......KGGK....",
+            "KKK........KKK....",
+            "..................",
+            "..................",
+            ".................."
+        ]
+    },
+    pidgey: {
+        id: 'pidgey',
+        name: '波波',
+        type: '飛行',
+        baseHp: 40, baseAtk: 45, baseDef: 40, baseSpd: 56,
+        moves: ['撞擊', '起風'],
+        desc: '個性溫馴的小鳥寶可夢，常在草叢中尋找食物。',
+        sprite: [
+            ".....KKKK.........",
+            "....KUUUU K.......",
+            "...KHHWKHHK.......",
+            "..KYYKHHHHHK......",
+            "...KKHHHHHHHK.....",
+            "....KHHHHUUUHK....",
+            "...KHHHHUUUUUHK...",
+            "...KHHHUUUUUUHK...",
+            "....KHHUUUUUHK....",
+            ".....KKKKKKK......",
+            ".....KYY.KYY......",
+            "....KYYK.KYYK.....",
+            "....KKK...KKK.....",
+            "..................",
+            "..................",
+            ".................."
+        ]
+    },
+    rattata: {
+        id: 'rattata',
+        name: '小拉達',
+        type: '一般',
+        baseHp: 30, baseAtk: 56, baseDef: 35, baseSpd: 72,
+        moves: ['撞擊', '抓'],
+        desc: '牙齒會不斷長長，無論在任何草原都能活力十足地奔跑。',
+        sprite: [
+            "...KK...KK........",
+            "..KVVK.KVVK...KK..",
+            "..KVVKKVVVK..KVVK.",
+            ".KVVWKVVVVVK.KV.K.",
+            "KCCVVVVVVVVK.KK...",
+            ".KKKWWWWVVVKK.....",
+            "...KUUUUUVVVK.....",
+            "...KUUUUUVVVK.....",
+            "....KUUUVVVK......",
+            "...KCCK..KCCK.....",
+            "...KKK....KKK.....",
+            "..................",
+            "..................",
+            "..................",
+            "..................",
+            ".................."
+        ]
+    },
+    pikachu: {
+        id: 'pikachu',
+        name: '皮卡丘',
+        type: '電',
+        baseHp: 35, baseAtk: 55, baseDef: 40, baseSpd: 90,
+        moves: ['電擊', '撞擊'],
+        learnMove: { level: 7, move: '十萬伏特' },
+        desc: '臉頰兩側有紅色電力囊袋，興奮時會釋放十萬伏特！',
+        sprite: [
+            ".KK.......KK......",
+            ".KPK.....KPK......",
+            "..KPKKK.KPK....KKK",
+            "..KPPPPPPPK...KPPK",
+            ".KPPWKPPWKPK.KPPK.",
+            ".KPCCPPPPCPKKPPK..",
+            "..KPPPPPPPKKKK....",
+            "..KPPPPPPPK.......",
+            ".KAPPPPPPPPK......",
+            ".KAPPPPPPPPK......",
+            "..KPPPPPPPK.......",
+            "..KPPK..KPPK......",
+            ".KPPK....KPPK.....",
+            ".KKK......KKK.....",
+            "..................",
+            ".................."
+        ]
+    },
+    onix: {
+        id: 'onix',
+        name: '大岩蛇 (道館王牌)',
+        type: '一般',
+        baseHp: 65, baseAtk: 60, baseDef: 85, baseSpd: 55,
+        moves: ['岩崩', '撞擊'],
+        desc: '道館館主小剛的王牌夥伴，身體由巨大的岩石節理組成！',
+        sprite: [
+            ".......KKK........",
+            "......KIQIK.......",
+            ".....KIIIIIK......",
+            "....KIKWIKWIK..KK.",
+            "....KIIIIIIIK.KIQK",
+            "....KKKJJJKKKKIIIK",
+            "...KIQIKKKKIQIKKK.",
+            "..KIIIIIKKIIIIIK..",
+            "..KIIIIIKKIIIIIK..",
+            "...KKKK....KKKK...",
+            "..KIQIK....KIQIK..",
+            ".KIIIIIK..KIIIIIK.",
+            "..KKKKK....KKKKK..",
+            "..................",
+            "..................",
+            ".................."
+        ]
+    }
+};
+
+// 修正精靈圖每行空格，確保嚴格 18 字元對齊
+Object.values(SPECIES).forEach(sp => {
+    sp.sprite = sp.sprite.map(row => row.replace(/ /g, '.').padEnd(18, '.').slice(0, 18));
+});
+
+// ----------------------------------------------------------------------------
+// 1. 8-bit 復古音效合成器 (Web Audio API)
+// ----------------------------------------------------------------------------
+class RetroAudio {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.currentTrack = 'town';
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, duration = 0.08, type = 'square', volume = 0.06, slideFreq = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    playSelect() {
+        this.playTone(880, 0.06, 'square', 0.05);
+    }
+
+    playCancel() {
+        this.playTone(440, 0.08, 'square', 0.05, 330);
+    }
+
+    playBump() {
+        this.playTone(130, 0.07, 'triangle', 0.08, 90);
+    }
+
+    playHeal() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+            setTimeout(() => this.playTone(n, 0.14, 'triangle', 0.07), i * 110);
+        });
+    }
+
+    playAttack(isSuperEffective = false) {
+        if (isSuperEffective) {
+            this.playTone(600, 0.08, 'sawtooth', 0.09, 200);
+            setTimeout(() => this.playTone(900, 0.12, 'square', 0.09, 150), 80);
+        } else {
+            this.playTone(320, 0.12, 'sawtooth', 0.08, 110);
+        }
+    }
+
+    playCatch() {
+        this.playTone(440, 0.1, 'square', 0.08, 880);
+        setTimeout(() => this.playTone(880, 0.15, 'square', 0.08, 440), 120);
+    }
+
+    playEncounter() {
+        const seq = [440, 466, 493, 523, 554, 587, 622, 659];
+        seq.forEach((f, i) => {
+            setTimeout(() => this.playTone(f, 0.05, 'sawtooth', 0.08), i * 35);
+        });
+    }
+
+    startBGM(track = 'town') {
+        this.currentTrack = track;
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        if (!this.enabled) return;
+
+        this.bgmPlaying = true;
+        this.bgmStep = 0;
+
+        // 簡潔悅耳的 8-bit 旋律序列
+        const townNotes = [
+            523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 0,
+            493.88, 0, 587.33, 698.46, 587.33, 0, 523.25, 0
+        ];
+        const battleNotes = [
+            329.63, 329.63, 493.88, 329.63, 523.25, 493.88, 440, 392,
+            329.63, 329.63, 587.33, 523.25, 493.88, 440, 392, 493.88
+        ];
+
+        const interval = track === 'battle' ? 160 : 260;
+
+        this.bgmTimer = setInterval(() => {
+            if (!this.enabled || !this.bgmPlaying) return;
+            const list = this.currentTrack === 'battle' ? battleNotes : townNotes;
+            const freq = list[this.bgmStep % list.length];
+            if (freq > 0) {
+                this.playTone(
+                    freq,
+                    this.currentTrack === 'battle' ? 0.11 : 0.18,
+                    this.currentTrack === 'battle' ? 'square' : 'triangle',
+                    0.03
+                );
+            }
+            this.bgmStep++;
+        }, interval);
+    }
+
+    stopBGM() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+    }
+}
+
+const audio = new RetroAudio();
+
+function createPokemon(speciesKey, level) {
+    const sp = SPECIES[speciesKey];
+    const maxHp = Math.floor((sp.baseHp * 2 * level) / 50) + level + 12;
+    const atk = Math.floor((sp.baseAtk * 2 * level) / 50) + 6;
+    const def = Math.floor((sp.baseDef * 2 * level) / 50) + 6;
+    const spd = Math.floor((sp.baseSpd * 2 * level) / 50) + 6;
+    const moves = [...sp.moves];
+    if (sp.learnMove && level >= sp.learnMove.level && !moves.includes(sp.learnMove.move)) {
+        moves.push(sp.learnMove.move);
+    }
+    return {
+        speciesKey,
+        name: sp.name,
+        type: sp.type,
+        level,
+        hp: maxHp,
+        maxHp,
+        atk,
+        def,
+        spd,
+        exp: 0,
+        nextExp: level * 28,
+        moves
+    };
+}
+
+// ----------------------------------------------------------------------------
+// 3. 地圖系統與地圖資料 (20x18 網格世界)
+// ----------------------------------------------------------------------------
+// 圖塊代號:
+// 0: 草地 (可走), 1: 樹木/圍牆 (不可走), 2: 高草叢 (可走, 遇敵), 3: 石板路 (可走)
+// 4: 房屋牆壁, 5: 屋頂, 6: 精靈中心門, 7: 研究所門, 8: 道館大門, 9: 水池, 10: 告示牌
+const WORLD_MAP = [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,5,5,5,5,5,0,0,0,5,5,5,5,0,0,0,1],
+    [1,0,0,0,4,4,8,4,4,0,0,0,4,4,6,4,0,0,0,1], // 上方: 左為道館(8), 右為精靈中心(6)
+    [1,0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,0,10,0,1],
+    [1,2,2,2,3,0,0,0,0,0,0,0,0,0,3,2,2,2,2,1],
+    [1,2,2,2,3,0,2,2,2,2,2,2,0,0,3,2,2,2,2,1], // 1號道路高草叢區
+    [1,2,2,0,3,0,2,2,2,2,2,2,0,0,3,0,2,2,0,1],
+    [1,0,0,0,3,3,3,3,3,3,3,3,3,3,3,0,0,0,0,1],
+    [1,1,1,1,1,1,0,0,3,3,0,0,1,1,1,1,1,1,1,1], // 關卡分隔樹林
+    [1,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,1],
+    [1,0,5,5,5,5,0,0,3,3,0,0,5,5,5,5,5,0,0,1], // 下方: 真新鎮 (右為大木研究所7)
+    [1,0,4,4,4,4,0,0,3,3,0,0,4,4,7,4,4,0,0,1],
+    [1,0,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,1],
+    [1,0,3,0,10,0,0,0,3,3,0,0,0,0,0,0,0,0,0,1],
+    [1,0,3,0,0,0,9,9,9,9,9,0,0,0,0,0,0,0,0,1],
+    [1,0,3,0,0,0,9,9,9,9,9,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+const SIGNS = {
+    '4,13': '【真新鎮】純白無瑕的起點小鎮！往右走進入研究所領取夥伴，往北走前往1號道路。',
+    '17,3': '【深灰道館前廣場】左邊是岩石道館，右邊是精靈中心。挑戰館主前請先回復體力！'
+};
+
+// ----------------------------------------------------------------------------
+// 4. 遊戲主狀態機與邏輯控制
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const state = {
+    mode: 'TITLE', // TITLE, STARTER_SELECT, OVERWORLD, DIALOGUE, BATTLE, PARTY_MENU
+    player: {
+        x: 9,
+        y: 12,
+        dir: 'down', // up, down, left, right
+        stepAnim: 0,
+        party: [],
+        bag: {
+            potion: 3,
+            pokeball: 5
+        },
+        badges: 0
+    },
+    starterIndex: 0, // 0: 小火龍, 1: 傑尼龜, 2: 妙蛙種子
+    titleCursor: 0,   // 0: 繼續冒險 (有存檔時), 1: 新的冒險
+    dialogueQueue: [],
+    dialogueCallback: null,
+    battle: null,
+    partyCursor: 0,
+    gymLeaderDefeated: false,
+    frameCount: 0,
+    // 環境飄浮微粒 (花瓣/陽光光點)
+    particles: Array.from({ length: 14 }, () => ({
+        x: Math.random() * 320,
+        y: Math.random() * 288,
+        vx: 0.25 + Math.random() * 0.35,
+        vy: 0.15 + Math.random() * 0.25,
+        size: Math.random() > 0.5 ? 2 : 3,
+        color: Math.random() > 0.4 ? '#fef08a' : '#fbcfe8'
+    }))
+};
+
+// 顯示對話框工具
+function showDialogue(lines, callback = null) {
+    state.dialogueQueue = Array.isArray(lines) ? [...lines] : [lines];
+    state.dialogueCallback = callback;
+    state.mode = 'DIALOGUE';
+}
+
+// ----------------------------------------------------------------------------
+// 5. 16-bit 全彩像素渲染引擎 (GBA 火紅版視覺水準)
+// ----------------------------------------------------------------------------
+function drawPixelSprite(spriteRows, startX, startY, scale = 3, flipX = false) {
+    const height = spriteRows.length;
+    const width = spriteRows[0].length;
+    for (let r = 0; r < height; r++) {
+        for (let c = 0; c < width; c++) {
+            const drawCol = flipX ? (width - 1 - c) : c;
+            const ch = spriteRows[r][drawCol];
+            const color = COLOR_MAP[ch];
+            if (color) {
+                ctx.fillStyle = color;
+                ctx.fillRect(
+                    Math.floor(startX + c * scale),
+                    Math.floor(startY + r * scale),
+                    Math.ceil(scale),
+                    Math.ceil(scale)
+                );
+            }
+        }
+    }
+}
+
+// 繪製 GBA 質感立體對話框
+function drawRetroBox(x, y, w, h, darkHeader = false) {
+    // 外部陰影
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.fillRect(x + 2, y + 3, w, h);
+
+    // 奶油白底色
+    ctx.fillStyle = '#fffbeb';
+    ctx.fillRect(x, y, w, h);
+
+    // 外框深藍黑
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+
+    // 內框火紅/金飾邊
+    ctx.strokeStyle = darkHeader ? '#dc2626' : '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+}
+
+// 繪製標題畫面 (全彩天空草原 + 封面小火龍)
+function renderTitle() {
+    // 漸層藍天
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 210);
+    skyGrad.addColorStop(0, '#0284c7');
+    skyGrad.addColorStop(0.65, '#7dd3fc');
+    skyGrad.addColorStop(1, '#fef08a');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, 320, 210);
+
+    // 遠景白雲
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    const cloudShift = (state.frameCount * 0.2) % 360;
+    ctx.fillRect(40 + cloudShift - 40, 32, 48, 12);
+    ctx.fillRect(50 + cloudShift - 40, 26, 28, 10);
+    ctx.fillRect(210 - cloudShift * 0.5, 48, 54, 12);
+
+    // 遠景山脈
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(0, 200);
+    ctx.lineTo(75, 130);
+    ctx.lineTo(155, 200);
+    ctx.lineTo(235, 120);
+    ctx.lineTo(320, 200);
+    ctx.fill();
+
+    // 前景翠綠草地
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(0, 195, 320, 93);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(0, 195, 320, 6);
+
+    // 標題文字陰影與主體
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 30px "DotGothic16", monospace';
+    ctx.fillStyle = '#450a0a';
+    ctx.fillText('口袋怪獸', 162, 68);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('口袋怪獸', 160, 66);
+
+    // 火紅副標題徽章
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(72, 78, 176, 26);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(72, 78, 176, 26);
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = 'bold 17px "DotGothic16", monospace';
+    ctx.fillText('～ 紅 蓮 冒 險 ～', 160, 97);
+
+    // 展示封面怪獸 (小火龍 + 腳底陰影)
+    const bounce = Math.sin(state.frameCount * 0.08) * 3;
+    ctx.fillStyle = 'rgba(20, 83, 45, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(160, 198, 34, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawPixelSprite(SPECIES.charmander.sprite, 118, 112 + bounce, 4.8);
+
+    // 標題選單 (有存檔時顯示「繼續冒險 / 新的冒險」)
+    if (saveSystem.hasSave && saveSystem.savedSummary) {
+        drawRetroBox(48, 206, 224, 58, true);
+        const lead = saveSystem.savedSummary.player.party[0];
+        const badges = saveSystem.savedSummary.player.badges || 0;
+
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 13px "DotGothic16", monospace';
+
+        // 選項 0: 繼續冒險
+        ctx.fillStyle = state.titleCursor === 0 ? '#dc2626' : '#0f172a';
+        if (state.titleCursor === 0) ctx.fillText('▶', 58, 228);
+        ctx.fillText(`繼續冒險 (${lead.name} Lv.${lead.level})`, 74, 228);
+
+        // 選項 1: 新的冒險
+        ctx.fillStyle = state.titleCursor === 1 ? '#dc2626' : '#0f172a';
+        if (state.titleCursor === 1) ctx.fillText('▶', 58, 249);
+        ctx.fillText(`新的冒險 (徽章:${badges})`, 74, 249);
+    } else {
+        if (Math.floor(state.frameCount / 24) % 2 === 0) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.fillRect(42, 224, 236, 26);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 14px "DotGothic16", monospace';
+            ctx.fillText('▶ 按下 A 鍵或 Enter 開始冒險', 160, 242);
+        }
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ecfccb';
+    ctx.font = '11px "DotGothic16", monospace';
+    ctx.fillText('方向鍵移動  |  Z/A鍵確認  |  X/B鍵取消', 160, 278);
+}
+
+// 繪製御三家選擇畫面 (大木研究所木紋桌背景)
+function renderStarterSelect() {
+    // 研究所室內柔和藍綠牆面
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(0, 0, 320, 288);
+    ctx.fillStyle = '#bae6fd';
+    for (let y = 0; y < 288; y += 16) {
+        ctx.fillRect(0, y, 320, 2);
+    }
+
+    drawRetroBox(8, 8, 304, 52, true);
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('大木博士：桌上這三顆精靈球裡', 22, 30);
+    ctx.fillText('裝著不同的夥伴，選一隻吧！', 22, 48);
+
+    const starters = ['charmander', 'squirtle', 'bulbasaur'];
+    const labels = ['小火龍 (火)', '傑尼龜 (水)', '妙蛙種子 (草)'];
+    const cardColors = ['#ffedd5', '#e0f2fe', '#dcfce7'];
+
+    starters.forEach((key, idx) => {
+        const boxX = 14 + idx * 100;
+        const boxY = 74;
+        const isSelected = state.starterIndex === idx;
+
+        drawRetroBox(boxX, boxY, 92, 118, isSelected);
+        // 卡片內部屬性色底
+        ctx.fillStyle = cardColors[idx];
+        ctx.fillRect(boxX + 6, boxY + 6, 80, 106);
+
+        if (isSelected) {
+            ctx.fillStyle = '#dc2626';
+            ctx.font = 'bold 14px "DotGothic16", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('▼', boxX + 46, boxY - 3);
+        }
+
+        // 腳底陰影
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(boxX + 46, boxY + 84, 24, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bounce = isSelected ? Math.sin(state.frameCount * 0.15) * 3 : 0;
+        drawPixelSprite(SPECIES[key].sprite, boxX + 14, boxY + 18 + bounce, 3.6);
+
+        ctx.fillStyle = isSelected ? '#dc2626' : '#1e293b';
+        ctx.font = 'bold 12px "DotGothic16", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[idx], boxX + 46, boxY + 104);
+    });
+
+    // 底部說明框
+    const selectedSp = SPECIES[starters[state.starterIndex]];
+    drawRetroBox(8, 202, 304, 78);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`屬性：【${selectedSp.type}】  初始招式：${selectedSp.moves.join('、')}`, 20, 225);
+    ctx.font = '12px "DotGothic16", monospace';
+    ctx.fillStyle = '#334155';
+    ctx.fillText(selectedSp.desc, 20, 246);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 12px "DotGothic16", monospace';
+    ctx.fillText('◀ ▶ 切換夥伴   |   按 A 鍵決定！', 20, 267);
+}
+
+// 繪製 16-bit 全彩細膩地圖瓦片
+function drawTile(tile, px, py, size, mapC, mapR) {
+    switch (tile) {
+        case 0: // 翠綠草地 + 隨機野花與草葉細節
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(px, py, size, size);
+            // 柔和格紋明暗
+            if ((mapC + mapR) % 2 === 0) {
+                ctx.fillStyle = '#38d370';
+                ctx.fillRect(px, py, size, size);
+            }
+            // 小草葉
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(px + 6, py + 9, 2, 4);
+            ctx.fillRect(px + 22, py + 21, 2, 4);
+            // 點綴小花 (紅花或黃花)
+            if ((mapC * 7 + mapR * 13) % 5 === 0) {
+                const flowerSway = Math.floor(state.frameCount / 30) % 2;
+                ctx.fillStyle = (mapC + mapR) % 2 === 0 ? '#fde047' : '#fb7185';
+                ctx.fillRect(px + 13 + flowerSway, py + 13, 4, 4);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(px + 14 + flowerSway, py + 14, 2, 2);
+            }
+            break;
+
+        case 1: // 茂密森林大樹 (層次樹冠 + 樹幹陰影)
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(px, py, size, size);
+            // 樹底陰影
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(px + 16, py + 28, 13, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // 樹幹
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(px + 12, py + 20, 8, 9);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(px + 13, py + 20, 3, 9);
+            // 深綠外層樹冠
+            ctx.fillStyle = '#14532d';
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 14, 13, 0, Math.PI * 2);
+            ctx.fill();
+            // 中綠樹冠
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 13, 11, 0, Math.PI * 2);
+            ctx.fill();
+            // 亮綠受光面
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(px + 13, py + 10, 7, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+
+        case 2: // 茂盛高草叢 (遇敵區 + 微風搖曳動畫)
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(px, py, size, size);
+            const sway = Math.sin(state.frameCount * 0.08 + mapC) * 1.5;
+            // 深綠陰影底座
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(px + 3, py + 21, 26, 7);
+            // 鋸齒狀草叢葉片
+            for (let i = 4; i < 27; i += 6) {
+                ctx.fillStyle = '#166534';
+                ctx.fillRect(px + i + sway, py + 7, 4, 18);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(px + i + 1 + sway, py + 9, 2, 14);
+            }
+            break;
+
+        case 3: // 暖沙石板路 (帶鵝卵石紋理)
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(px, py, size, size);
+            ctx.fillStyle = '#fcd34d';
+            ctx.fillRect(px + 3, py + 4, 11, 9);
+            ctx.fillRect(px + 17, py + 17, 11, 10);
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 3, py + 4, 11, 9);
+            ctx.strokeRect(px + 17, py + 17, 11, 10);
+            break;
+
+        case 4: // 精緻建築牆壁 (帶玻璃窗戶)
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px, py, size, size);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(px, py + 26, size, 6);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+            // 藍色玻璃窗
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(px + 8, py + 7, 16, 13);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(px + 10, py + 9, 6, 4);
+            ctx.strokeStyle = '#1e293b';
+            ctx.strokeRect(px + 8, py + 7, 16, 13);
+            break;
+
+        case 5: // 建築瓦片屋頂 (火紅/深藍屋頂)
+            const isGymRoof = mapR <= 3 && mapC <= 9;
+            const isLabRoof = mapR >= 9 && mapC >= 11;
+            ctx.fillStyle = isGymRoof ? '#475569' : (isLabRoof ? '#0369a1' : '#dc2626');
+            ctx.fillRect(px, py, size, size);
+            // 屋瓦層次線
+            ctx.fillStyle = isGymRoof ? '#64748b' : (isLabRoof ? '#0284c7' : '#ef4444');
+            ctx.fillRect(px + 2, py + 4, size - 4, 6);
+            ctx.fillRect(px + 2, py + 16, size - 4, 6);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px, py, size, size);
+            break;
+
+        case 6: // 精靈中心自動門 (帶發光精靈球標誌)
+        case 7: // 大木研究所大門
+        case 8: // 深灰道館石柱大門
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px, py, size, size);
+            // 門框
+            ctx.fillStyle = tile === 6 ? '#dc2626' : (tile === 7 ? '#0284c7' : '#475569');
+            ctx.fillRect(px + 4, py + 2, size - 8, size - 2);
+            // 玻璃門扇
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(px + 7, py + 6, size - 14, size - 6);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px "DotGothic16", monospace';
+            ctx.textAlign = 'center';
+            const label = tile === 6 ? 'PC' : (tile === 7 ? '研' : '館');
+            ctx.fillText(label, px + size / 2, py + 22);
+            break;
+
+        case 9: // 碧藍湖水 (波光粼粼動畫)
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(px, py, size, size);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
+            ctx.fillStyle = '#e0f2fe';
+            const wave = Math.sin(state.frameCount * 0.1 + mapC + mapR) * 3;
+            ctx.fillRect(px + 6 + wave, py + 9, 9, 2);
+            ctx.fillRect(px + 13 - wave, py + 21, 9, 2);
+            break;
+
+        case 10: // 木製告示牌
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(px, py, size, size);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(px + 7, py + 27, 18, 4);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(px + 13, py + 19, 6, 10);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(px + 5, py + 5, 22, 15);
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px + 5, py + 5, 22, 15);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(px + 8, py + 8, 16, 9);
+            break;
+    }
+}
+
+// 繪製 16-bit 全彩主角小智 (紅帽、藍背心、背包、行走擺臂)
+function drawPlayer(px, py, size) {
+    const bob = state.player.stepAnim % 2 === 1 ? -1 : 0;
+
+    // 腳底地面陰影
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(px + 16, py + 29, 9, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 藍色牛仔褲與運動鞋
+    ctx.fillStyle = '#1d4ed8';
+    const stepOffset = state.player.stepAnim % 2 === 1 ? 2 : 0;
+    ctx.fillRect(px + 10, py + 22 - stepOffset, 5, 6);
+    ctx.fillRect(px + 17, py + 22 + stepOffset - 2, 5, 6);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(px + 9, py + 27 - stepOffset, 6, 3);
+    ctx.fillRect(px + 17, py + 27 + stepOffset - 2, 6, 3);
+
+    // 經典紅白外套 + 藍背心
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(px + 8, py + 15 + bob, 16, 8);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px + 13, py + 15 + bob, 6, 8);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 8, py + 15 + bob, 16, 8);
+
+    // 臉部肌膚
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillRect(px + 9, py + 7 + bob, 14, 8);
+    ctx.strokeRect(px + 9, py + 7 + bob, 14, 8);
+
+    // 黑色頭髮與眼睛
+    ctx.fillStyle = '#0f172a';
+    if (state.player.dir === 'up') {
+        ctx.fillRect(px + 9, py + 7 + bob, 14, 7);
+    } else {
+        const offsetX = state.player.dir === 'left' ? -2 : (state.player.dir === 'right' ? 2 : 0);
+        ctx.fillRect(px + 12 + offsetX, py + 10 + bob, 2, 3);
+        ctx.fillRect(px + 18 + offsetX, py + 10 + bob, 2, 3);
+    }
+
+    // 經典火紅帽子 + 白色帽徽
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(px + 8, py + 2 + bob, 16, 6);
+    ctx.strokeRect(px + 8, py + 2 + bob, 16, 6);
+    if (state.player.dir !== 'up') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 13, py + 3 + bob, 6, 3);
+    }
+}
+
+// 繪製地圖探索畫面 (以玩家為中心的 10x9 視窗 + 環境光點)
+function renderOverworld() {
+    const tileSize = 32;
+    const viewCols = 10;
+    const viewRows = 9;
+
+    let camX = state.player.x - Math.floor(viewCols / 2);
+    let camY = state.player.y - Math.floor(viewRows / 2);
+    camX = Math.max(0, Math.min(WORLD_MAP[0].length - viewCols, camX));
+    camY = Math.max(0, Math.min(WORLD_MAP.length - viewRows, camY));
+
+    for (let r = 0; r < viewRows; r++) {
+        for (let c = 0; c < viewCols; c++) {
+            const mapR = camY + r;
+            const mapC = camX + c;
+            const tile = WORLD_MAP[mapR][mapC];
+            drawTile(tile, c * tileSize, r * tileSize, tileSize, mapC, mapR);
+        }
+    }
+
+    // 繪製玩家
+    const playerScreenX = (state.player.x - camX) * tileSize;
+    const playerScreenY = (state.player.y - camY) * tileSize;
+    drawPlayer(playerScreenX, playerScreenY, tileSize);
+
+    // 環境飄浮微粒 (陽光花粉/微風光點)
+    state.particles.forEach(p => {
+        p.x = (p.x + p.vx) % 320;
+        p.y = (p.y + p.vy) % 288;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+        ctx.globalAlpha = 1.0;
+    });
+
+    // 頂部半透明深色資訊 HUD 條
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(0, 0, 320, 23);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(0, 22, 320, 1.5);
+
+    const lead = state.player.party[0];
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    const areaName = state.player.y >= 9 ? '真新鎮' : '1號道路/深灰市';
+    ctx.fillText(`📍${areaName}`, 6, 15);
+
+    ctx.fillStyle = '#fde047';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${lead.name} Lv.${lead.level}  HP:${lead.hp}/${lead.maxHp}`, 314, 15);
+}
+
+// 繪製 GBA 質感動態血條 (帶高光與平滑色階)
+function drawHPBar(x, y, width, current, max) {
+    const ratio = Math.max(0, Math.min(1, current / max));
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x, y, width + 4, 8);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 2, y + 2, width, 4);
+
+    if (ratio > 0.5) {
+        ctx.fillStyle = '#22c55e'; // 翠綠
+    } else if (ratio > 0.2) {
+        ctx.fillStyle = '#eab308'; // 亮黃
+    } else {
+        ctx.fillStyle = '#ef4444'; // 警示紅
+    }
+    const barW = Math.floor(width * ratio);
+    ctx.fillRect(x + 2, y + 2, barW, 4);
+    if (barW > 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(x + 2, y + 2, barW, 1.5);
+    }
+}
+
+// 繪製豐富景深戰鬥背景 (草原戰場 vs 道館石磚競技場)
+function drawBattleBackground(isTrainer) {
+    if (isTrainer) {
+        // 道館石磚競技場背景
+        const arenaGrad = ctx.createLinearGradient(0, 0, 0, 198);
+        arenaGrad.addColorStop(0, '#334155');
+        arenaGrad.addColorStop(0.55, '#64748b');
+        arenaGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = arenaGrad;
+        ctx.fillRect(0, 0, 320, 198);
+
+        // 競技場聚光燈光束
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(60, 0);
+        ctx.lineTo(140, 198);
+        ctx.lineTo(10, 198);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(260, 0);
+        ctx.lineTo(310, 198);
+        ctx.lineTo(180, 198);
+        ctx.fill();
+
+        // 岩石站台
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.ellipse(244, 94, 52, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.ellipse(78, 186, 58, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        // 陽光青空與草原戰場背景
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 125);
+        skyGrad.addColorStop(0, '#38bdf8');
+        skyGrad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, 320, 125);
+
+        // 遠景青翠山丘
+        ctx.fillStyle = '#86efac';
+        ctx.beginPath();
+        ctx.arc(90, 135, 70, Math.PI, 0);
+        ctx.arc(240, 135, 85, Math.PI, 0);
+        ctx.fill();
+
+        // 草原地面漸層
+        const grassGrad = ctx.createLinearGradient(0, 115, 0, 198);
+        grassGrad.addColorStop(0, '#4ade80');
+        grassGrad.addColorStop(1, '#16a34a');
+        ctx.fillStyle = grassGrad;
+        ctx.fillRect(0, 115, 320, 83);
+
+        // 敵方草地圓形站台
+        ctx.fillStyle = '#bbf7d0';
+        ctx.beginPath();
+        ctx.ellipse(244, 94, 50, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 我方草地圓形站台
+        ctx.fillStyle = '#bbf7d0';
+        ctx.beginPath();
+        ctx.ellipse(78, 186, 58, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+}
+
+// 繪製屬性招式戰鬥特效動畫
+function drawBattleVFX(b) {
+    if (!b.vfx || b.vfx.timer <= 0) return;
+    b.vfx.timer--;
+
+    const progress = 1 - b.vfx.timer / 22;
+    const tx = b.vfx.target === 'enemy' ? 242 : 76;
+    const ty = b.vfx.target === 'enemy' ? 62 : 148;
+
+    ctx.save();
+    if (b.vfx.type === '火') {
+        for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + progress * 4;
+            const rad = 8 + progress * 24;
+            ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(tx + Math.cos(ang) * rad, ty + Math.sin(ang) * rad, 5 - progress * 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    } else if (b.vfx.type === '水') {
+        for (let i = 0; i < 9; i++) {
+            const ang = (i / 9) * Math.PI * 2;
+            const rad = progress * 28;
+            ctx.fillStyle = i % 2 === 0 ? '#0284c7' : '#bae6fd';
+            ctx.beginPath();
+            ctx.arc(tx + Math.cos(ang) * rad, ty + Math.sin(ang) * rad - progress * 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    } else if (b.vfx.type === '草') {
+        for (let i = 0; i < 6; i++) {
+            const lx = tx - 25 + progress * 50;
+            const ly = ty - 20 + i * 7 + Math.sin(progress * 10 + i) * 5;
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(lx, ly, 8, 4);
+        }
+    } else if (b.vfx.type === '電') {
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx - 10, ty - 45);
+        ctx.lineTo(tx + 8, ty - 18);
+        ctx.lineTo(tx - 6, ty - 14);
+        ctx.lineTo(tx + 12, ty + 16);
+        ctx.stroke();
+    } else {
+        // 一般 / 岩石衝擊星芒
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        const r = 6 + progress * 22;
+        ctx.beginPath();
+        ctx.arc(tx, ty, r, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+// 繪製戰鬥畫面
+function renderBattle() {
+    const b = state.battle;
+    drawBattleBackground(b.isTrainer);
+
+    // 敵方資訊框 (左上)
+    drawRetroBox(8, 8, 160, 54, true);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${b.enemy.name}`, 18, 26);
+    ctx.font = 'bold 11px "DotGothic16", monospace';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(`Lv.${b.enemy.level} [${b.enemy.type}]`, 18, 41);
+    drawHPBar(38, 47, 114, b.enemy.hp, b.enemy.maxHp);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('HP', 18, 54);
+
+    // 敵方精靈圖 (右上站台)
+    const enemyShake = b.enemyHurtTimer > 0 ? (Math.random() * 8 - 4) : 0;
+    if (b.enemyHurtTimer % 4 < 2) {
+        drawPixelSprite(SPECIES[b.enemy.speciesKey].sprite, 208 + enemyShake, 26, 4.0);
+    }
+
+    // 我方精靈圖 (左下站台，背影翻轉)
+    const playerShake = b.playerHurtTimer > 0 ? (Math.random() * 8 - 4) : 0;
+    if (b.playerHurtTimer % 4 < 2) {
+        drawPixelSprite(SPECIES[b.playerMon.speciesKey].sprite, 36 + playerShake, 114, 4.6, true);
+    }
+
+    // 屬性招式粒子特效
+    drawBattleVFX(b);
+
+    // 我方資訊框 (右下)
+    drawRetroBox(146, 122, 166, 70, true);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${b.playerMon.name}`, 156, 140);
+    ctx.font = 'bold 11px "DotGothic16", monospace';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(`Lv.${b.playerMon.level} [${b.playerMon.type}]`, 156, 155);
+    drawHPBar(176, 160, 120, b.playerMon.hp, b.playerMon.maxHp);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('HP', 156, 167);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px "DotGothic16", monospace';
+    ctx.fillText(`${b.playerMon.hp} / ${b.playerMon.maxHp}`, 215, 180);
+
+    // 經驗值天藍色細條
+    const expRatio = Math.min(1, b.playerMon.exp / b.playerMon.nextExp);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(156, 184, 146, 3);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(156, 184, Math.floor(146 * expRatio), 3);
+
+    // 底部戰鬥指令與訊息面板
+    drawRetroBox(4, 198, 312, 86, true);
+
+    if (b.phase === 'MESSAGE') {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 14px "DotGothic16", monospace';
+        ctx.textAlign = 'left';
+        const lines = b.message.split('\n');
+        lines.forEach((line, i) => {
+            ctx.fillText(line, 18, 228 + i * 22);
+        });
+        if (Math.floor(state.frameCount / 18) % 2 === 0) {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('▼', 292, 272);
+        }
+    } else if (b.phase === 'MAIN_MENU') {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px "DotGothic16", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${b.playerMon.name}`, 18, 230);
+        ctx.fillStyle = '#475569';
+        ctx.fillText('要做什麼？', 18, 252);
+
+        // 右側 2x2 指令框
+        drawRetroBox(148, 198, 168, 86);
+        const cmds = ['戰鬥', '背包', '精靈', '逃跑'];
+        cmds.forEach((cmd, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const cx = 176 + col * 72;
+            const cy = 232 + row * 32;
+            ctx.fillStyle = b.menuCursor === idx ? '#dc2626' : '#0f172a';
+            if (b.menuCursor === idx) {
+                ctx.fillText('▶', cx - 16, cy);
+            }
+            ctx.fillText(cmd, cx, cy);
+        });
+    } else if (b.phase === 'MOVE_MENU') {
+        const moves = b.playerMon.moves;
+        ctx.font = 'bold 13px "DotGothic16", monospace';
+        ctx.textAlign = 'left';
+        moves.forEach((mKey, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const mx = 28 + col * 110;
+            const my = 228 + row * 28;
+            ctx.fillStyle = b.moveCursor === idx ? '#dc2626' : '#0f172a';
+            if (b.moveCursor === idx) {
+                ctx.fillText('▶', mx - 14, my);
+            }
+            ctx.fillText(mKey, mx, my);
+        });
+
+        const curMove = MOVES[moves[b.moveCursor]];
+        ctx.fillStyle = '#0284c7';
+        ctx.font = 'bold 11px "DotGothic16", monospace';
+        ctx.fillText(`屬性:${curMove.type}  威力:${curMove.power}  (B鍵返回)`, 18, 275);
+    } else if (b.phase === 'BAG_MENU') {
+        ctx.font = 'bold 14px "DotGothic16", monospace';
+        ctx.textAlign = 'left';
+        const items = [
+            `傷藥 x${state.player.bag.potion} (回復25HP)`,
+            `精靈球 x${state.player.bag.pokeball} (捕捉野生怪獸)`
+        ];
+        items.forEach((item, idx) => {
+            const iy = 230 + idx * 30;
+            ctx.fillStyle = b.bagCursor === idx ? '#dc2626' : '#0f172a';
+            if (b.bagCursor === idx) {
+                ctx.fillText('▶', 18, iy);
+            }
+            ctx.fillText(item, 36, iy);
+        });
+    }
+}
+
+// 繪製隊伍切換選單
+function renderPartyMenu() {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 320, 288);
+
+    drawRetroBox(8, 8, 304, 38, true);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 14px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('選擇要派上場的夥伴 (B鍵返回)', 18, 32);
+
+    state.player.party.forEach((mon, idx) => {
+        const y = 54 + idx * 54;
+        const isSel = state.partyCursor === idx;
+        drawRetroBox(12, y, 296, 48, isSel);
+        if (isSel) {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('▶', 20, y + 28);
+        }
+        drawPixelSprite(SPECIES[mon.speciesKey].sprite, 36, y + 6, 2.1);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px "DotGothic16", monospace';
+        ctx.fillText(`${mon.name} Lv.${mon.level}`, 80, y + 22);
+        drawHPBar(80, y + 28, 110, mon.hp, mon.maxHp);
+        ctx.font = 'bold 11px "DotGothic16", monospace';
+        ctx.fillText(`${mon.hp}/${mon.maxHp}`, 200, y + 36);
+    });
+}
+
+// 繪製全畫面對話框覆蓋層
+function renderDialogueOverlay() {
+    drawRetroBox(6, 200, 308, 82, true);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 14px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+
+    const text = state.dialogueQueue[0] || '';
+    const maxChars = 18;
+    const lines = [];
+    for (let i = 0; i < text.length; i += maxChars) {
+        lines.push(text.slice(i, i + maxChars));
+    }
+    lines.slice(0, 3).forEach((line, idx) => {
+        ctx.fillText(line, 18, 226 + idx * 21);
+    });
+
+    if (Math.floor(state.frameCount / 18) % 2 === 0) {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText('▼', 292, 272);
+    }
+}
+
+// 主繪圖迴圈
+function gameLoop() {
+    state.frameCount++;
+
+    if (state.battle) {
+        if (state.battle.enemyHurtTimer > 0) state.battle.enemyHurtTimer--;
+        if (state.battle.playerHurtTimer > 0) state.battle.playerHurtTimer--;
+    }
+
+    switch (state.mode) {
+        case 'TITLE':
+            renderTitle();
+            break;
+        case 'STARTER_SELECT':
+            renderStarterSelect();
+            break;
+        case 'OVERWORLD':
+            renderOverworld();
+            break;
+        case 'DIALOGUE':
+            if (state.battle) renderBattle();
+            else renderOverworld();
+            renderDialogueOverlay();
+            break;
+        case 'BATTLE':
+            renderBattle();
+            break;
+        case 'PARTY_MENU':
+            renderPartyMenu();
+            break;
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+// ----------------------------------------------------------------------------
+// 6. 地圖移動、建築互動與戰鬥核心演算
+// ----------------------------------------------------------------------------
+function movePlayer(dx, dy, dirName) {
+    state.player.dir = dirName;
+    const nx = state.player.x + dx;
+    const ny = state.player.y + dy;
+
+    if (ny < 0 || ny >= WORLD_MAP.length || nx < 0 || nx >= WORLD_MAP[0].length) {
+        audio.playBump();
+        return;
+    }
+
+    const targetTile = WORLD_MAP[ny][nx];
+
+    // 不可通行地形 (樹木 1、牆壁 4、屋頂 5、水池 9)
+    if ([1, 4, 5, 9].includes(targetTile)) {
+        audio.playBump();
+        return;
+    }
+
+    // 告示牌互動
+    if (targetTile === 10) {
+        audio.playSelect();
+        const msg = SIGNS[`${nx},${ny}`] || '木製告示牌。';
+        showDialogue(msg);
+        return;
+    }
+
+    // 移動更新
+    state.player.x = nx;
+    state.player.y = ny;
+    state.player.stepAnim++;
+
+    // 建築大門觸發
+    if (targetTile === 6) {
+        // 精靈中心
+        audio.playHeal();
+        state.player.party.forEach(m => m.hp = m.maxHp);
+        state.player.bag.potion = Math.max(state.player.bag.potion, 3);
+        state.player.bag.pokeball = Math.max(state.player.bag.pokeball, 5);
+        showDialogue([
+            '喬伊小姐：歡迎來到精靈中心！',
+            '已經幫你的夥伴全部恢復元氣，並補充了傷藥與精靈球！'
+        ]);
+        return;
+    }
+
+    if (targetTile === 7) {
+        // 大木研究所
+        audio.playSelect();
+        showDialogue([
+            '大木博士：去吧！在1號道路鍛鍊你的夥伴！',
+            '覺得實力足夠後，就去挑戰北方的深灰道館吧！'
+        ]);
+        return;
+    }
+
+    if (targetTile === 8) {
+        // 道館 Boss 戰
+        if (state.gymLeaderDefeated) {
+            audio.playSelect();
+            showDialogue('道館館主小剛：你已經展現了令人敬佩的羈絆，深灰徽章實至名歸！');
+        } else {
+            audio.playEncounter();
+            showDialogue([
+                '道館館主小剛：我是岩石般堅硬的訓練家小剛！',
+                '讓我見識你與夥伴的默契吧！'
+            ], () => {
+                startBattle(createPokemon('onix', 7), true);
+            });
+        }
+        return;
+    }
+
+    // 高草叢隨機遇敵 (22% 機率)
+    if (targetTile === 2 && Math.random() < 0.22) {
+        const wildPool = ['pidgey', 'rattata', 'pikachu'];
+        const chosen = wildPool[Math.floor(Math.random() * wildPool.length)];
+        const wildLevel = Math.floor(Math.random() * 3) + 3; // Lv.3 ~ Lv.5
+        startBattle(createPokemon(chosen, wildLevel), false);
+    }
+}
+
+// 開始回合制戰鬥
+function startBattle(enemyMon, isTrainer = false) {
+    audio.playEncounter();
+    audio.startBGM('battle');
+
+    const activeMon = state.player.party.find(m => m.hp > 0) || state.player.party[0];
+
+    state.battle = {
+        enemy: enemyMon,
+        playerMon: activeMon,
+        isTrainer,
+        phase: 'MESSAGE',
+        message: isTrainer
+            ? `道館館主小剛派出了\n${enemyMon.name}！`
+            : `野生的 ${enemyMon.name} 跳出來了！`,
+        nextAction: () => {
+            state.battle.phase = 'MAIN_MENU';
+        },
+        menuCursor: 0,
+        moveCursor: 0,
+        bagCursor: 0,
+        enemyHurtTimer: 0,
+        playerHurtTimer: 0
+    };
+    state.mode = 'BATTLE';
+}
+
+// 計算傷害與屬性相剋
+function calculateDamage(attacker, defender, moveName) {
+    const move = MOVES[moveName];
+    const typeMod = (TYPE_CHART[move.type] && TYPE_CHART[move.type][defender.type]) || 1.0;
+    const baseDmg = (((2 * attacker.level / 5 + 2) * move.power * (attacker.atk / defender.def)) / 12) + 2;
+    const variance = 0.85 + Math.random() * 0.15;
+    const damage = Math.max(1, Math.floor(baseDmg * typeMod * variance));
+    return {
+        damage,
+        effectiveness: typeMod
+    };
+}
+
+// 執行雙方一回合的攻擊流程 (觸發屬性招式特效)
+function executeTurn(playerMoveName) {
+    const b = state.battle;
+    const pMon = b.playerMon;
+    const eMon = b.enemy;
+
+    const playerFirst = pMon.spd >= eMon.spd;
+
+    const runPlayerAttack = (onDone) => {
+        const moveObj = MOVES[playerMoveName];
+        const res = calculateDamage(pMon, eMon, playerMoveName);
+        eMon.hp = Math.max(0, eMon.hp - res.damage);
+        b.enemyHurtTimer = 18;
+        b.vfx = { type: moveObj.type, target: 'enemy', timer: 22 };
+        audio.playAttack(res.effectiveness > 1);
+
+        let effText = '';
+        if (res.effectiveness > 1) effText = '\n效果絕佳！！';
+        else if (res.effectiveness < 1) effText = '\n效果不太好...';
+
+        b.phase = 'MESSAGE';
+        b.message = `${pMon.name} 使出了 ${playerMoveName}！${effText}`;
+        b.nextAction = () => {
+            if (eMon.hp <= 0) {
+                handleEnemyFainted();
+            } else {
+                onDone();
+            }
+        };
+    };
+
+    const runEnemyAttack = (onDone) => {
+        const eMove = eMon.moves[Math.floor(Math.random() * eMon.moves.length)];
+        const moveObj = MOVES[eMove];
+        const res = calculateDamage(eMon, pMon, eMove);
+        pMon.hp = Math.max(0, pMon.hp - res.damage);
+        b.playerHurtTimer = 18;
+        b.vfx = { type: moveObj.type, target: 'player', timer: 22 };
+        audio.playAttack(res.effectiveness > 1);
+
+        let effText = '';
+        if (res.effectiveness > 1) effText = '\n效果絕佳！！';
+        else if (res.effectiveness < 1) effText = '\n效果不太好...';
+
+        b.phase = 'MESSAGE';
+        b.message = `${eMon.name} 使出了 ${eMove}！${effText}`;
+        b.nextAction = () => {
+            if (pMon.hp <= 0) {
+                handlePlayerFainted();
+            } else {
+                onDone();
+            }
+        };
+    };
+
+    if (playerFirst) {
+        runPlayerAttack(() => {
+            runEnemyAttack(() => {
+                b.phase = 'MAIN_MENU';
+            });
+        });
+    } else {
+        runEnemyAttack(() => {
+            runPlayerAttack(() => {
+                b.phase = 'MAIN_MENU';
+            });
+        });
+    }
+}
+
+// 擊敗敵人與升級處理
+function handleEnemyFainted() {
+    const b = state.battle;
+    const pMon = b.playerMon;
+    const expGain = b.enemy.level * (b.isTrainer ? 26 : 16);
+
+    pMon.exp += expGain;
+    let levelUpMsg = '';
+
+    while (pMon.exp >= pMon.nextExp) {
+        pMon.exp -= pMon.nextExp;
+        pMon.level++;
+        pMon.nextExp = pMon.level * 28;
+        pMon.maxHp += 4;
+        pMon.hp = Math.min(pMon.maxHp, pMon.hp + 4);
+        pMon.atk += 3;
+        pMon.def += 2;
+        pMon.spd += 2;
+        levelUpMsg = `\n${pMon.name} 升到了 Lv.${pMon.level}！`;
+
+        const sp = SPECIES[pMon.speciesKey];
+        if (sp.learnMove && pMon.level >= sp.learnMove.level && !pMon.moves.includes(sp.learnMove.move)) {
+            pMon.moves.push(sp.learnMove.move);
+            levelUpMsg += `\n學會了新招式【${sp.learnMove.move}】！`;
+        }
+    }
+
+    audio.playHeal();
+    b.phase = 'MESSAGE';
+    b.message = `${b.enemy.name} 倒下了！\n獲得 ${expGain} 點經驗值！${levelUpMsg}`;
+    b.nextAction = () => {
+        const wasTrainer = b.isTrainer;
+        endBattle();
+        if (wasTrainer) {
+            state.gymLeaderDefeated = true;
+            state.player.badges = 1;
+            showDialogue([
+                '小剛：太精采的對戰了！這是深灰道館的【灰色徽章】！',
+                '恭喜你完成了《口袋怪獸：紅蓮冒險》的道館試煉！',
+                '你仍可以繼續在草叢探索或捕捉更多夥伴喔！'
+            ]);
+        }
+    };
+}
+
+// 我方精靈倒下
+function handlePlayerFainted() {
+    const b = state.battle;
+    const nextAlive = state.player.party.find(m => m.hp > 0);
+    if (nextAlive) {
+        b.phase = 'MESSAGE';
+        b.message = `${b.playerMon.name} 失去戰鬥能力！\n派出了 ${nextAlive.name}！`;
+        b.nextAction = () => {
+            b.playerMon = nextAlive;
+            b.phase = 'MAIN_MENU';
+        };
+    } else {
+        b.phase = 'MESSAGE';
+        b.message = '眼前的世界一片漆黑...\n趕緊送回真新鎮休息！';
+        b.nextAction = () => {
+            endBattle();
+            state.player.x = 9;
+            state.player.y = 12;
+            state.player.party.forEach(m => m.hp = m.maxHp);
+            audio.playHeal();
+            showDialogue('在真新鎮休息後，夥伴們已經恢復健康了！');
+        };
+    }
+}
+
+function endBattle() {
+    state.battle = null;
+    state.mode = 'OVERWORLD';
+    audio.startBGM('town');
+}
+
+// ----------------------------------------------------------------------------
+// 7. 輸入處理 (實體鍵盤 + 虛擬掌機按鈕)
+// ----------------------------------------------------------------------------
+function handleInput(code) {
+    // 方向輸入
+    if (state.mode === 'STARTER_SELECT') {
+        if (code === 'ArrowLeft' || code === 'KeyA') {
+            audio.playSelect();
+            state.starterIndex = (state.starterIndex + 2) % 3;
+        } else if (code === 'ArrowRight' || code === 'KeyD') {
+            audio.playSelect();
+            state.starterIndex = (state.starterIndex + 1) % 3;
+        } else if (code === 'KeyZ' || code === 'Enter') {
+            audio.playHeal();
+            const starters = ['charmander', 'squirtle', 'bulbasaur'];
+            const chosenKey = starters[state.starterIndex];
+            state.player.party = [createPokemon(chosenKey, 5)];
+            showDialogue([
+                `就決定是你了，${SPECIES[chosenKey].name}！`,
+                '按【隊伍/說明】按鈕可隨時查看夥伴狀態，現在出門冒險吧！'
+            ], () => {
+                state.mode = 'OVERWORLD';
+                audio.startBGM('town');
+            });
+        }
+        return;
+    }
+
+    if (state.mode === 'TITLE') {
+        if (saveSystem.hasSave) {
+            if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') {
+                audio.playSelect();
+                state.titleCursor = state.titleCursor ^ 1;
+                return;
+            }
+        }
+        if (code === 'KeyZ' || code === 'Enter') {
+            if (saveSystem.hasSave && state.titleCursor === 0) {
+                audio.playHeal();
+                saveSystem.loadGame();
+                const lead = state.player.party[0];
+                showDialogue(`歡迎回來！讀取了 ${lead.name} (Lv.${lead.level}) 的冒險進度！`, () => {
+                    state.mode = 'OVERWORLD';
+                    audio.startBGM('town');
+                });
+            } else {
+                audio.playSelect();
+                state.player.x = 9;
+                state.player.y = 12;
+                state.player.dir = 'down';
+                state.player.bag = { potion: 3, pokeball: 5 };
+                state.player.badges = 0;
+                state.gymLeaderDefeated = false;
+                state.mode = 'STARTER_SELECT';
+            }
+        }
+        return;
+    }
+
+    if (state.mode === 'DIALOGUE') {
+        if (code === 'KeyZ' || code === 'Enter' || code === 'KeyX' || code === 'Escape') {
+            audio.playSelect();
+            state.dialogueQueue.shift();
+            if (state.dialogueQueue.length === 0) {
+                const cb = state.dialogueCallback;
+                state.dialogueCallback = null;
+                if (cb) {
+                    cb();
+                } else {
+                    state.mode = state.battle ? 'BATTLE' : 'OVERWORLD';
+                }
+            }
+        }
+        return;
+    }
+
+    if (state.mode === 'OVERWORLD') {
+        if (code === 'ArrowUp' || code === 'KeyW') movePlayer(0, -1, 'up');
+        else if (code === 'ArrowDown' || code === 'KeyS') movePlayer(0, 1, 'down');
+        else if (code === 'ArrowLeft' || code === 'KeyA') movePlayer(-1, 0, 'left');
+        else if (code === 'ArrowRight' || code === 'KeyD') movePlayer(1, 0, 'right');
+        else if (code === 'KeyZ' || code === 'Enter') {
+            // 調查面前格子
+            const dirMap = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+            const [dx, dy] = dirMap[state.player.dir];
+            const tx = state.player.x + dx;
+            const ty = state.player.y + dy;
+            if (WORLD_MAP[ty] && WORLD_MAP[ty][tx] === 10) {
+                audio.playSelect();
+                showDialogue(SIGNS[`${tx},${ty}`] || '木製告示牌。');
+            }
+        }
+        return;
+    }
+
+    if (state.mode === 'PARTY_MENU') {
+        if (code === 'ArrowUp' || code === 'KeyW') {
+            audio.playSelect();
+            state.partyCursor = (state.partyCursor - 1 + state.player.party.length) % state.player.party.length;
+        } else if (code === 'ArrowDown' || code === 'KeyS') {
+            audio.playSelect();
+            state.partyCursor = (state.partyCursor + 1) % state.player.party.length;
+        } else if (code === 'KeyZ' || code === 'Enter') {
+            const selected = state.player.party[state.partyCursor];
+            if (selected.hp <= 0) {
+                audio.playBump();
+                return;
+            }
+            audio.playSelect();
+            // 將選中夥伴調換至首位
+            state.player.party.splice(state.partyCursor, 1);
+            state.player.party.unshift(selected);
+            if (state.battle) {
+                state.battle.playerMon = selected;
+                state.battle.phase = 'MESSAGE';
+                state.battle.message = `去吧！${selected.name}！`;
+                state.battle.nextAction = () => {
+                    state.battle.phase = 'MAIN_MENU';
+                };
+                state.mode = 'BATTLE';
+            } else {
+                state.mode = 'OVERWORLD';
+                showDialogue(`已將 ${selected.name} 設為排頭夥伴！`);
+            }
+        } else if (code === 'KeyX' || code === 'Escape') {
+            audio.playCancel();
+            state.mode = state.battle ? 'BATTLE' : 'OVERWORLD';
+        }
+        return;
+    }
+
+    if (state.mode === 'BATTLE') {
+        const b = state.battle;
+        if (b.phase === 'MESSAGE') {
+            if (code === 'KeyZ' || code === 'Enter') {
+                audio.playSelect();
+                if (b.nextAction) b.nextAction();
+            }
+            return;
+        }
+
+        if (b.phase === 'MAIN_MENU') {
+            if (code === 'ArrowLeft' || code === 'ArrowRight') {
+                audio.playSelect();
+                b.menuCursor = b.menuCursor ^ 1;
+            } else if (code === 'ArrowUp' || code === 'ArrowDown') {
+                audio.playSelect();
+                b.menuCursor = b.menuCursor ^ 2;
+            } else if (code === 'KeyZ' || code === 'Enter') {
+                audio.playSelect();
+                if (b.menuCursor === 0) {
+                    b.moveCursor = 0;
+                    b.phase = 'MOVE_MENU';
+                } else if (b.menuCursor === 1) {
+                    b.bagCursor = 0;
+                    b.phase = 'BAG_MENU';
+                } else if (b.menuCursor === 2) {
+                    state.partyCursor = 0;
+                    state.mode = 'PARTY_MENU';
+                } else if (b.menuCursor === 3) {
+                    if (b.isTrainer) {
+                        b.phase = 'MESSAGE';
+                        b.message = '道館對戰中不能逃跑！';
+                        b.nextAction = () => { b.phase = 'MAIN_MENU'; };
+                    } else {
+                        b.phase = 'MESSAGE';
+                        b.message = '順利逃走了！';
+                        b.nextAction = () => endBattle();
+                    }
+                }
+            }
+            return;
+        }
+
+        if (b.phase === 'MOVE_MENU') {
+            const count = b.playerMon.moves.length;
+            if (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown') {
+                audio.playSelect();
+                b.moveCursor = (b.moveCursor + 1) % count;
+            } else if (code === 'KeyX' || code === 'Escape') {
+                audio.playCancel();
+                b.phase = 'MAIN_MENU';
+            } else if (code === 'KeyZ' || code === 'Enter') {
+                audio.playSelect();
+                executeTurn(b.playerMon.moves[b.moveCursor]);
+            }
+            return;
+        }
+
+        if (b.phase === 'BAG_MENU') {
+            if (code === 'ArrowUp' || code === 'ArrowDown') {
+                audio.playSelect();
+                b.bagCursor = b.bagCursor ^ 1;
+            } else if (code === 'KeyX' || code === 'Escape') {
+                audio.playCancel();
+                b.phase = 'MAIN_MENU';
+            } else if (code === 'KeyZ' || code === 'Enter') {
+                if (b.bagCursor === 0) {
+                    // 使用傷藥
+                    if (state.player.bag.potion <= 0) {
+                        audio.playBump();
+                        return;
+                    }
+                    state.player.bag.potion--;
+                    audio.playHeal();
+                    const healAmt = Math.min(25, b.playerMon.maxHp - b.playerMon.hp);
+                    b.playerMon.hp += healAmt;
+                    b.phase = 'MESSAGE';
+                    b.message = `使用了傷藥！\n${b.playerMon.name} 回復了 ${healAmt} 點體力！`;
+                    b.nextAction = () => {
+                        b.phase = 'MAIN_MENU';
+                    };
+                } else {
+                    // 投擲精靈球
+                    if (state.player.bag.pokeball <= 0) {
+                        audio.playBump();
+                        return;
+                    }
+                    if (b.isTrainer) {
+                        audio.playBump();
+                        b.phase = 'MESSAGE';
+                        b.message = '不能捕捉別人的夥伴！';
+                        b.nextAction = () => { b.phase = 'MAIN_MENU'; };
+                        return;
+                    }
+                    state.player.bag.pokeball--;
+                    audio.playCatch();
+                    const hpFactor = (b.enemy.maxHp - b.enemy.hp) / b.enemy.maxHp;
+                    const catchChance = 0.45 + hpFactor * 0.5;
+                    if (Math.random() < catchChance) {
+                        b.phase = 'MESSAGE';
+                        b.message = `太好了！成功收服了\n野生的 ${b.enemy.name}！`;
+                        b.nextAction = () => {
+                            if (state.player.party.length < 4) {
+                                state.player.party.push(b.enemy);
+                            }
+                            endBattle();
+                        };
+                    } else {
+                        b.phase = 'MESSAGE';
+                        b.message = `可惜！${b.enemy.name} 掙脫了精靈球！`;
+                        b.nextAction = () => { b.phase = 'MAIN_MENU'; };
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 鍵盤事件監聽
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+    handleInput(e.code);
+});
+
+// 掌機虛擬按鈕點擊與觸控綁定
+document.querySelectorAll('[data-key]').forEach(btn => {
+    const key = btn.getAttribute('data-key');
+    const trigger = (e) => {
+        e.preventDefault();
+        btn.classList.add('active');
+        handleInput(key);
+        setTimeout(() => btn.classList.remove('active'), 100);
+    };
+    btn.addEventListener('touchstart', trigger, { passive: false });
+    btn.addEventListener('mousedown', trigger);
+});
+
+// 音效開關按鈕
+const audioToggleBtn = document.getElementById('audioToggleBtn');
+audioToggleBtn.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    audioToggleBtn.textContent = audio.enabled ? '🔊 音效: 開' : '🔇 音效: 關';
+    if (audio.enabled && (state.mode === 'OVERWORLD' || state.mode === 'BATTLE')) {
+        audio.startBGM(state.mode === 'BATTLE' ? 'battle' : 'town');
+    } else {
+        audio.stopBGM();
+    }
+});
+
+// 經典黑白 / 全彩畫面切換按鈕
+const bwToggleBtn = document.getElementById('bwToggleBtn');
+const lcdScreen = document.querySelector('.lcd-screen');
+let isBWMode = false;
+bwToggleBtn.textContent = '🎨 畫面: 全彩';
+bwToggleBtn.addEventListener('click', () => {
+    isBWMode = !isBWMode;
+    audio.playSelect();
+    if (isBWMode) {
+        lcdScreen.classList.add('bw-mode');
+        bwToggleBtn.textContent = '🏁 畫面: 黑白';
+    } else {
+        lcdScreen.classList.remove('bw-mode');
+        bwToggleBtn.textContent = '🎨 畫面: 全彩';
+    }
+});
+
+// Select 鍵：打開隊伍狀態/切換介面
+document.getElementById('btnSelect').addEventListener('click', () => {
+    if (state.mode === 'OVERWORLD' && state.player.party.length > 0) {
+        audio.playSelect();
+        state.partyCursor = 0;
+        state.mode = 'PARTY_MENU';
+    }
+});
+
+// Save 鍵：寫入冒險存檔
+document.getElementById('btnSave').addEventListener('click', () => {
+    saveSystem.saveGame();
+});
+
+// Start 鍵：切換背景音樂
+document.getElementById('btnStart').addEventListener('click', () => {
+    audioToggleBtn.click();
+});
+
+// 啟動遊戲渲染迴圈與初始化存檔服務
+window.onload = function() {
+    saveSystem.init();
+    requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
