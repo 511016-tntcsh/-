@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>口袋怪獸：紅蓮冒險 - 官方主題網站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at 50% 0%, #2a0a12 0%, #090d16 65%);
+        }
+        .web-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+        }
+        /* 火紅特仕版掌機外殼質感 */
+        .handheld-shell {
+            background: linear-gradient(145deg, #dc2626 0%, #991b1b 60%, #7f1d1d 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.85),
+                inset 0 2px 4px rgba(255, 255, 255, 0.35),
+                inset 0 -6px 12px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ef4444;
+        }
+        .screen-bezel {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.9);
+        }
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        /* 黑白 Game Boy 復古濾鏡 */
+        .gb-mono {
+            filter: grayscale(100%) contrast(135%) brightness(105%) sepia(18%) hue-rotate(45deg);
+        }
+        /* 實體按鍵立體觸感 */
+        .dpad-btn {
+            background: linear-gradient(145deg, #334155, #1e293b);
+            box-shadow: 0 4px 0 #0f172a, inset 0 1px 1px rgba(255,255,255,0.2);
+            transition: transform 0.05s, box-shadow 0.05s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .dpad-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0f172a;
+        }
+        .action-btn {
+            background: linear-gradient(145deg, #b91c1c, #7f1d1d);
+            box-shadow: 0 5px 0 #450a0a, inset 0 2px 3px rgba(255,255,255,0.35);
+            transition: transform 0.05s, box-shadow 0.05s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #450a0a;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部網站導覽列 -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-red-900/50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-b from-red-600 via-red-600 to-white border-2 border-slate-900 flex items-center justify-center shadow-lg relative overflow-hidden">
+                    <div class="w-full h-1 bg-slate-900 absolute"></div>
+                    <div class="w-3 h-3 rounded-full bg-white border-2 border-slate-900 z-10"></div>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black tracking-wide text-white flex items-center gap-2">
+                        口袋怪獸：紅蓮冒險
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-600/30 text-red-300 border border-red-500/40">FIRE RED EDITION</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">致敬經典 Game Boy 掌機 RPG 網頁版</p>
+                </div>
+            </div>
+
+            <!-- 導覽分頁按鈕 -->
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button id="btn-tab-play" onclick="switchTab('play')" class="tab-btn active px-3 py-1.5 rounded-xl text-xs font-bold transition">🎮 掌機遊玩大廳</button>
+                <button id="btn-tab-pokedex" onclick="switchTab('pokedex')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">📖 夥伴圖鑑</button>
+                <button id="btn-tab-guide" onclick="switchTab('guide')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">🗺️ 冒險指南</button>
+                <button id="btn-tab-trainer" onclick="switchTab('trainer')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">🏆 訓練家名片</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 網站主要內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- 分頁 1：掌機遊玩大廳（預設顯示） -->
+        <section id="tab-play" class="tab-panel">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 左側即時冒險狀態欄 -->
+                <div class="lg:col-span-3 order-2 lg:order-1 space-y-4">
+                    <div class="web-card rounded-2xl p-4 border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-amber-400">📍 目前位置</span>
+                            <span id="sidebarLocation" class="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-lg">大木研究所</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-300 mb-2">🎒 隨身背包道具</div>
+                        <div id="sidebarBag" class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800 flex justify-between">
+                                <span class="text-red-400">🔴 精靈球</span>
+                                <span id="bagBalls" class="font-bold text-white">x5</span>
+                            </div>
+                            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800 flex justify-between">
+                                <span class="text-emerald-400">🧪 傷藥</span>
+                                <span id="bagPotions" class="font-bold text-white">x3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="web-card rounded-2xl p-4 border border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-red-400">⚔️ 出戰夥伴隊伍</span>
+                            <span id="sidebarTeamCount" class="text-[11px] text-slate-400">0 / 6</span>
+                        </div>
+                        <div id="sidebarTeamList" class="space-y-2 text-xs text-slate-400">
+                            <p class="py-3 text-center bg-slate-900/60 rounded-xl">尚未領取初始寶可夢</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中央火紅特仕版掌機本體 -->
+                <div class="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center">
+                    <div class="handheld-shell w-full max-w-[400px] rounded-[32px] rounded-br-[64px] p-5 sm:p-6">
+                        <!-- 螢幕外框 -->
+                        <div class="screen-bezel rounded-2xl rounded-br-[42px] p-4 sm:p-5 border-2 border-slate-700">
+                            <div class="flex items-center justify-between mb-2 px-1">
+                                <div class="flex items-center gap-2">
+                                    <span id="powerLed" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                                    <span class="text-[10px] font-bold tracking-widest text-slate-400">BATTERY</span>
+                                </div>
+                                <span class="text-[11px] font-black italic tracking-wider text-slate-300">GAME BOY <span class="text-red-400">CRIMSON</span></span>
+                            </div>
+
+                            <!-- 遊戲主畫布 (240x216 原生解析度放大顯示) -->
+                            <div class="relative w-full aspect-[10/9] bg-[#9bbc0f] rounded-lg overflow-hidden border-4 border-slate-950 shadow-inner">
+                                <canvas id="gameCanvas" width="240" height="216" class="w-full h-full block"></canvas>
+                            </div>
+
+                            <!-- 螢幕下方快捷功能列 -->
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2 border-t border-slate-800/80">
+                                <button onclick="toggleMonoMode()" id="btnMonoToggle" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-600 transition">
+                                    🎨 畫面: 全彩
+                                </button>
+                                <button onclick="toggleAudioMute()" id="btnAudioToggle" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-600 transition">
+                                    🔊 音效: 開
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 掌機 Logo 銘牌 -->
+                        <div class="mt-3 mb-4 px-2 flex items-center justify-between">
+                            <span class="text-xs font-black tracking-widest text-amber-200/90 drop-shadow">Nintendo® POCKET EDITION</span>
+                            <span id="saveToast" class="text-[11px] font-bold text-amber-300 opacity-0 transition-opacity duration-300">✅ 進度已保存！</span>
+                        </div>
+
+                        <!-- 實體操作區：左側十字鍵 + 右側 A/B 鍵 -->
+                        <div class="flex items-center justify-between px-2 sm:px-4 my-2">
+                            <!-- 十字方向鍵 -->
+                            <div class="relative w-28 h-28 flex items-center justify-center">
+                                <button onpointerdown="handleVirtualDir('up')" class="dpad-btn absolute top-0 left-9 w-10 h-10 rounded-t-xl flex items-center justify-center text-white font-bold text-sm">▲</button>
+                                <button onpointerdown="handleVirtualDir('down')" class="dpad-btn absolute bottom-0 left-9 w-10 h-10 rounded-b-xl flex items-center justify-center text-white font-bold text-sm">▼</button>
+                                <button onpointerdown="handleVirtualDir('left')" class="dpad-btn absolute left-0 top-9 w-10 h-10 rounded-l-xl flex items-center justify-center text-white font-bold text-sm">◀</button>
+                                <button onpointerdown="handleVirtualDir('right')" class="dpad-btn absolute right-0 top-9 w-10 h-10 rounded-r-xl flex items-center justify-center text-white font-bold text-sm">▶</button>
+                                <div class="w-10 h-10 bg-slate-800 border border-slate-700/50"></div>
+                            </div>
+
+                            <!-- A / B 動作鍵 -->
+                            <div class="flex items-center gap-4 -rotate-12">
+                                <div class="flex flex-col items-center mt-5">
+                                    <button onpointerdown="handleCancelButton()" class="action-btn w-12 h-12 rounded-full text-white font-black text-base flex items-center justify-center">B</button>
+                                    <span class="text-[10px] font-black text-amber-200 mt-1">取消</span>
+                                </div>
+                                <div class="flex flex-col items-center -mt-3">
+                                    <button onpointerdown="handleActionButton()" class="action-btn w-12 h-12 rounded-full text-white font-black text-base flex items-center justify-center">A</button>
+                                    <span class="text-[10px] font-black text-amber-200 mt-1">確認</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 底部功能按鍵：切換排頭 / 紀錄存檔 / 讀取進度 -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-4 pt-2">
+                            <button onclick="rotateLeadPokemon()" class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-amber-200 text-[11px] font-bold border border-red-950 shadow-inner -rotate-3 transition">
+                                🔄 隊伍換位
+                            </button>
+                            <button onclick="saveGameProgress()" class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-emerald-300 text-[11px] font-bold border border-red-950 shadow-inner -rotate-3 transition">
+                                💾 紀錄存檔
+                            </button>
+                            <button onclick="loadGameProgress()" class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-sky-300 text-[11px] font-bold border border-red-950 shadow-inner -rotate-3 transition">
+                                📂 讀取進度
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側操作指南與冒險目標 -->
+                <div class="lg:col-span-3 order-3 space-y-4">
+                    <div class="web-card rounded-2xl p-4 border border-slate-800">
+                        <h3 class="text-xs font-bold text-amber-400 mb-2.5">🎯 關都冒險任務清單</h3>
+                        <ul class="space-y-2 text-xs text-slate-300">
+                            <li id="quest1" class="flex items-start gap-2">
+                                <span>⬜</span>
+                                <span>在大木研究所調查桌上的精靈球，挑選第一位夥伴。</span>
+                            </li>
+                            <li id="quest2" class="flex items-start gap-2">
+                                <span>⬜</span>
+                                <span>走出研究所進入真新鎮與 1 號道路草叢鍛鍊並收服野生寶可夢。</span>
+                            </li>
+                            <li id="quest3" class="flex items-start gap-2">
+                                <span>⬜</span>
+                                <span>前往上方右側紅色屋頂的「寶可夢中心」讓喬伊小姐免費補血。</span>
+                            </li>
+                            <li id="quest4" class="flex items-start gap-2">
+                                <span>⬜</span>
+                                <span>挑戰上方左側「深灰道館」的館主小剛，贏得灰色徽章！</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="web-card rounded-2xl p-4 border border-slate-800">
+                        <h3 class="text-xs font-bold text-sky-400 mb-2">⌨️ 鍵盤與觸控操作</h3>
+                        <div class="space-y-1.5 text-xs text-slate-400">
+                            <p><strong class="text-slate-200">方向鍵 / WASD：</strong> 移動赤紅與選擇選單</p>
+                            <p><strong class="text-slate-200">Z / Enter / 空白鍵：</strong> 確認、對話、調查 (A鍵)</p>
+                            <p><strong class="text-slate-200">X / Esc：</strong> 返回、取消 (B鍵)</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 分頁 2：夥伴圖鑑 -->
+        <section id="tab-pokedex" class="tab-panel hidden">
+            <div class="mb-5">
+                <h2 class="text-xl font-black text-white">📖 關都地區夥伴圖鑑 (KANTO POKÉDEX)</h2>
+                <p class="text-xs text-slate-400 mt-1">收錄本版可領取與野生遭遇的全部經典寶可夢高精細像素資料</p>
+            </div>
+            <div id="pokedexGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- 分頁 3：冒險指南 -->
+        <section id="tab-guide" class="tab-panel hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="web-card rounded-2xl p-5 border border-slate-800">
+                    <h3 class="text-base font-bold text-amber-400 mb-3">🏛️ 重要建築導覽</h3>
+                    <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                            <div class="font-bold text-white mb-1">🔬 大木博士研究所 (真新鎮南側)</div>
+                            <p>冒險的起點！桌上有三顆精靈球，分別裝著火系「小火龍」、水系「傑尼龜」與草系「妙蛙種子」。</p>
+                        </div>
+                        <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                            <div class="font-bold text-red-400 mb-1">🏥 寶可夢中心 (PC · 北側紅屋頂)</div>
+                            <p>走到櫃檯前與喬伊小姐對話，即可免費恢復全隊體力，並補充精靈球與傷藥！</p>
+                        </div>
+                        <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                            <div class="font-bold text-stone-300 mb-1">🪨 深灰道館 (GYM · 北側灰屋頂)</div>
+                            <p>館主小剛坐鎮的岩石系道館，王牌是防禦極高的大岩蛇，建議使用水系或草系招式挑戰！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="web-card rounded-2xl p-5 border border-slate-800">
+                    <h3 class="text-base font-bold text-emerald-400 mb-3">⚡ 屬性相剋速查表</h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-red-950/40 border border-red-800/50 flex justify-between items-center">
+                            <span class="font-bold text-red-300">🔥 火屬性 (小火龍)</span>
+                            <span class="text-slate-300">剋制：<strong class="text-emerald-400">草</strong> ｜ 弱點：<strong class="text-sky-400">水、岩石</strong></span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-sky-950/40 border border-sky-800/50 flex justify-between items-center">
+                            <span class="font-bold text-sky-300">💧 水屬性 (傑尼龜)</span>
+                            <span class="text-slate-300">剋制：<strong class="text-red-400">火、岩石</strong> ｜ 弱點：<strong class="text-yellow-400">電、草</strong></span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/50 flex justify-between items-center">
+                            <span class="font-bold text-emerald-300">🌿 草屬性 (妙蛙種子)</span>
+                            <span class="text-slate-300">剋制：<strong class="text-sky-400">水、岩石</strong> ｜ 弱點：<strong class="text-red-400">火、飛行</strong></span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-yellow-950/40 border border-yellow-800/50 flex justify-between items-center">
+                            <span class="font-bold text-yellow-300">⚡ 電屬性 (皮卡丘)</span>
+                            <span class="text-slate-300">剋制：<strong class="text-sky-400">水、飛行</strong> ｜ 弱點：<strong class="text-stone-400">岩石</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分頁 4：訓練家名片與雲端存檔中心 -->
+        <section id="tab-trainer" class="tab-panel hidden">
+            <div class="max-w-2xl mx-auto web-card rounded-2xl p-6 border-2 border-amber-500/40">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4 mb-5">
+                    <div class="flex items-center gap-4">
+                        <canvas id="redAvatarCanvas" width="64" height="64" class="bg-slate-900 rounded-xl border-2 border-red-500/70 shadow-md shrink-0"></canvas>
+                        <div>
+                            <span class="text-xs text-amber-400 font-bold tracking-widest">KANTO LEAGUE TRAINER CARD</span>
+                            <h2 class="text-2xl font-bold text-white mt-0.5">訓練家：赤紅 (RED)</h2>
+                        </div>
+                    </div>
+                    <div id="trainerBadgeSlot" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-400">
+                        🏅 持有徽章：0 / 1 (尚未獲得灰色徽章)
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700/80">
+                        <div class="text-xs text-slate-400 mb-1">訓練家 ID / 冒險地區</div>
+                        <div class="font-mono text-sm text-emerald-400 font-bold">#00151 · 關都地區 (KANTO)</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700/80">
+                        <div class="text-xs text-slate-400 mb-1">本機儲存狀態</div>
+                        <div id="trainerSaveStatus" class="text-sm text-slate-200 font-bold">尚未偵測到存檔</div>
+                    </div>
+                </div>
+                <h3 class="text-sm font-bold text-slate-300 mb-3">📋 目前出戰隊伍一覽</h3>
+                <div id="trainerTeamList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+                <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-700">
+                    <button onclick="saveGameProgress()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow-md">💾 立即保存冒險進度</button>
+                    <button onclick="loadGameProgress()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition shadow-md">📂 讀取上次冒險紀錄</button>
+                    <button onclick="switchTab('play')" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition">🎮 返回掌機畫面</button>
+                </div>
+                <div class="mt-4 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+                    <div class="text-xs font-bold text-slate-300 mb-1.5">🔑 跨視窗存檔代碼（防止預覽重新整理清空紀錄）</div>
+                    <div class="flex gap-2">
+                        <input id="saveCodeInput" type="text" placeholder="存檔後會自動產生代碼，也可貼上代碼按載入..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-500">
+                        <button onclick="importSaveCode()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition">載入代碼</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        <p>Pocket Crimson Edition · 經典 8-bit / 16-bit 懷舊網頁遊戲紀念版</p>
+    </footer>
+
+    <script>
+// 1. 頁籤切換系統
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active', 'bg-red-600', 'text-white');
+        b.classList.add('text-slate-300');
+    });
+    const targetPanel = document.getElementById('tab-' + tabId);
+    const targetBtn = document.getElementById('btn-tab-' + tabId);
+    if (targetPanel) targetPanel.classList.remove('hidden');
+    if (targetBtn) {
+        targetBtn.classList.add('active');
+        targetBtn.classList.remove('text-slate-300');
+    }
+    if (tabId === 'pokedex' || tabId === 'trainer') {
+        renderPokedexCards();
+    }
+    updateWebSidebarUI();
+}
+
+// 2. 遊戲核心設定與調色盤
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const TILE_SIZE = 24;
+const VIEW_COLS = 10;
+const VIEW_ROWS = 9;
+const SAVE_KEY = 'pocket_crimson_save_v3';
+
+const COLOR_MAP = {
+    'K': '#18181b', 'W': '#ffffff', 'E': '#fde68a', 'N': '#fca5a5',
+    'F': '#ef4444', 'O': '#f97316', 'Y': '#facc15', 'R': '#b91c1c',
+    'B': '#38bdf8', 'D': '#1d4ed8', 'C': '#bae6fd', 'T': '#d97706',
+    'G': '#22c55e', 'L': '#86efac', 'M': '#15803d', 'P': '#a855f7',
+    'S': '#94a3b8', 'A': '#475569', 'H': '#cbd5e1', 'V': '#78350f',
+    'U': '#fef08a'
+};
+
+// 原版初代主角「赤紅 (RED)」16x16 四方向高精細像素精靈圖
+const PLAYER_SPRITES = {
+    down: [
+        "....KKKKKKKK....",
+        "...KFFFFFFFFK...",
+        "..KFFFFWWFFFFK..",
+        "..KFFFFWWFFFFK..",
+        "..KKKKKKKKKKKK..",
+        "..KKKKEEEEKKKK..",
+        "..KKKEKNEENKEK..",
+        "...KKEEEEEEKK...",
+        "..KWKFFFFFFKWK..",
+        ".KWWKFFFFFFKWWK.",
+        ".KEEKFFFFFFKEEK.",
+        "..KKDDDDDDDDKK..",
+        "...KDDDDDDDDK...",
+        "...KDDK..KDDK...",
+        "..KFFWK..KWFFK..",
+        "..KKKK....KKKK.."
+    ],
+    up: [
+        "....KKKKKKKK....",
+        "...KFFFFFFFFK...",
+        "..KFFFFFFFFFFK..",
+        "..KFFFFFFFFFFK..",
+        "..KKKKKKKKKKKK..",
+        "..KKKKKKKKKKKK..",
+        "..KKKKKKKKKKKK..",
+        "...KKKKKKKKKK...",
+        "..KWKFFFFFFKWK..",
+        ".KWWKFFFFFFKWWK.",
+        ".KEEKFFFFFFKEEK.",
+        "..KKDDDDDDDDKK..",
+        "...KDDDDDDDDK...",
+        "...KDDK..KDDK...",
+        "..KFFWK..KWFFK..",
+        "..KKKK....KKKK.."
+    ],
+    left: [
+        "....KKKKKKKK....",
+        "...KFFFFFFFFK...",
+        "..KWWFFFFFFFFK..",
+        "..KWWFFFFFFFFK..",
+        "..KKKKKKKKKKKK..",
+        "..KKEEEEKKKKKK..",
+        "..KEKNEENKKKKK..",
+        "...KEEEEEEKKK...",
+        "...KWFFFFFFKK...",
+        "...KWWFFFFFKK...",
+        "...KEEFFFFFKK...",
+        "....KDDDDDDK....",
+        "....KDDDDDDK....",
+        "....KDDKKDDK....",
+        "...KFFWKKWFFK...",
+        "...KKKK..KKKK..."
+    ],
+    right: [
+        "....KKKKKKKK....",
+        "...KFFFFFFFFK...",
+        "..KFFFFFFFFWWK..",
+        "..KFFFFFFFFWWK..",
+        "..KKKKKKKKKKKK..",
+        "..KKKKKKEEEEKK..",
+        "..KKKKKNEENKEK..",
+        "...KKKEEEEEEK...",
+        "...KKFFFFFFWK...",
+        "...KKFFFFFWWK...",
+        "...KKFFFFFEEK...",
+        "....KDDDDDDK....",
+        "....KDDDDDDK....",
+        "....KDDKKDDK....",
+        "...KFFWKKWFFK...",
+        "...KKKK..KKKK..."
+    ]
+};
+
+// 3. 8-bit 掌機音效合成器
+class RetroAudio {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+    }
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+    playTone(freq, duration = 0.1, type = 'square', vol = 0.06, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+    }
+    blip() { this.playTone(660, 0.05, 'square', 0.04); }
+    confirm() { this.playTone(587.33, 0.07, 'square', 0.05); this.playTone(880, 0.12, 'square', 0.05, 0.07); }
+    bump() { this.playTone(130, 0.08, 'triangle', 0.07); }
+    hit() { this.playTone(180, 0.12, 'sawtooth', 0.07); }
+    heal() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 0.15, 'square', 0.05, i * 0.16));
+    }
+    levelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 0.12, 'square', 0.06, i * 0.11));
+    }
+    encounter() {
+        for (let i = 0; i < 6; i++) {
+            this.playTone(i % 2 === 0 ? 440 : 620, 0.06, 'sawtooth', 0.05, i * 0.06);
+        }
+    }
+}
+const sfx = new RetroAudio();
+
+// 4. 24x24 高精細原版寶可夢資料庫（含正面與背後立繪）
+const SPECIES = {
+    charmander: {
+        id: 4, name: '小火龍', type: '火', hp: 39, atk: 14, def: 10, spd: 14,
+        desc: '尾巴上的火焰代表牠的生命力與情緒，從出生時就一直燃燒著。',
+        moves: [
+            { name: '抓', type: '一般', power: 40, color: '#e2e8f0' },
+            { name: '火花', type: '火', power: 50, color: '#f97316' }
+        ],
+        evolvesTo: 'charmeleon',
+        evolveLevel: 7,
+        front: [
+            "......KKKK..............",
+            ".....KOOOOOK............",
+            "....KOOOOOOOK...........",
+            "....KOOOKWOOOK..........",
+            "....KOOOKKOOOK..........",
+            "....KOOOOOOOOK..........",
+            ".....KOOOOOOK.....KK....",
+            "......KOOOOK.....KYYK...",
+            ".....KOOEEOOK...KFOOYK..",
+            "....KOOEEEEOOK..KFOOYK..",
+            "....KOOEEEEOOK...KFFK...",
+            ".....KOOOOOOK....KOOK...",
+            "......KOOOOK....KOOOK...",
+            "......KOOOOK...KOOOK....",
+            ".......KOOOOK.KOOOK.....",
+            ".......KOOKOOOOOOK......",
+            "......KWWK.KKKKKK.......",
+            "......KKK..............."
+        ],
+        back: [
+            "......KKKK..............",
+            ".....KOOOOOK............",
+            "....KOOOOOOOK...........",
+            "....KOOOOOOOK...........",
+            ".....KOOOOOOK...........",
+            ".....KOOOOOOK.....KK....",
+            "....KOOOOOOOK....KYYK...",
+            "...KOOOOOOOOOK..KFOOYK..",
+            "...KOOOOOOOOOK..KFOOYK..",
+            "....KOOOOOOOK....KFFK...",
+            ".....KOOOOOK.....KOOK...",
+            ".....KOOOOOK....KOOOK...",
+            "......KOOOOK...KOOOK....",
+            "......KOOOOKKKKOOOK.....",
+            ".....KOOOOK.KKKKKK......",
+            ".....KKKKK.............."
+        ]
+    },
+    charmeleon: {
+        id: 5, name: '火恐龍', type: '火', hp: 58, atk: 20, def: 15, spd: 20,
+        desc: '性格好戰的火焰寶可夢，頭上長出了堅硬的角，尾巴燃燒著熾熱烈焰。',
+        moves: [
+            { name: '火花', type: '火', power: 50, color: '#f97316' },
+            { name: '噴射火焰', type: '火', power: 75, color: '#ef4444' }
+        ],
+        front: [
+            ".....KKKKKK.............",
+            "....KRRRRRRK............",
+            "...KRRRRRRRRK...........",
+            "..KRRRRKWWRRRK..........",
+            "..KRRRRKKRRRRK..........",
+            "..KRRRRRRRRRRK..........",
+            "...KRRRRRRRRK.....KK....",
+            "....KRRRRRRK.....KYYK...",
+            "...KRRREEEERRK..KFOOYK..",
+            "..KRRREEEEEERRK.KFOOYK..",
+            "..KRRREEEEEERRK..KFFK...",
+            "...KRRRRRRRRRK...KRRK...",
+            "....KRRRRRRRK...KRRRK...",
+            "....KRRRRRRRK..KRRRK....",
+            ".....KRRRRRRK.KRRRK.....",
+            ".....KRRRKRRRRRRRK......",
+            "....KWWWK.KKKKKKK.......",
+            "....KKKK................"
+        ],
+        back: [
+            ".....KKKKKK.............",
+            "....KRRRRRRK............",
+            "...KRRRRRRRRK...........",
+            "...KRRRRRRRRK...........",
+            "....KRRRRRRK............",
+            "....KRRRRRRK......KK....",
+            "...KRRRRRRRRK....KYYK...",
+            "..KRRRRRRRRRRK..KFOOYK..",
+            "..KRRRRRRRRRRK..KFOOYK..",
+            "...KRRRRRRRRK....KFFK...",
+            "....KRRRRRRK.....KRRK...",
+            "....KRRRRRRK....KRRRK...",
+            ".....KRRRRRK...KRRRK....",
+            ".....KRRRRRKKKKRRRK.....",
+            "....KRRRRRK.KKKKKK......",
+            "....KKKKKK.............."
+        ]
+    },
+    squirtle: {
+        id: 7, name: '傑尼龜', type: '水', hp: 44, atk: 12, def: 14, spd: 11,
+        desc: '遇到危險時會將四肢縮進堅硬的龜殼裡，並從口中噴出強力水柱。',
+        moves: [
+            { name: '撞擊', type: '一般', power: 40, color: '#e2e8f0' },
+            { name: '水槍', type: '水', power: 50, color: '#38bdf8' }
+        ],
+        evolvesTo: 'wartortle',
+        evolveLevel: 7,
+        front: [
+            ".....KKKKKK.............",
+            "....KBBBBBBK............",
+            "...KBBBBBBBBK...........",
+            "...KBBBKWBBBBK..........",
+            "...KBBBKKBBBBK..........",
+            "...KBBBBBBBBBK..........",
+            "....KBBBBBBBK...........",
+            ".....KKKKKKK............",
+            "....KEEEEEETK....KKKK...",
+            "...KBBBEEEETK...KCCCCK..",
+            "..KBBBBEEEETK..KCCWWCCK.",
+            "..KBBBBEEEETK..KCCWWCCK.",
+            "...KKBBEEEETK...KCCCCK..",
+            ".....KBBEEETK....KKKK...",
+            ".....KBBBBTTK...........",
+            ".....KBBBKKKK...........",
+            "....KBBBK...............",
+            "....KKKK................"
+        ],
+        back: [
+            ".....KKKKKK.............",
+            "....KBBBBBBK............",
+            "...KBBBBBBBBK...........",
+            "....KBBBBBBK............",
+            "....KTTTTTTK............",
+            "...KTTVTTVTTK....KKKK...",
+            "...KTTTTTTTTK...KCCCCK..",
+            "...KTTVTTVTTK..KCCWWCCK.",
+            "...KTTTTTTTTK..KCCWWCCK.",
+            "....KTTVTVTK....KCCCCK..",
+            "....KTTTTTTK.....KKKK...",
+            ".....KKKKKK.............",
+            ".....KBBBBK.............",
+            "....KBBBBBBK............",
+            "....KKKK.KKKK..........."
+        ]
+    },
+    wartortle: {
+        id: 8, name: '卡咪龜', type: '水', hp: 62, atk: 17, def: 21, spd: 16,
+        desc: '長有羽毛般的耳朵與蓬鬆大尾巴，是長壽的象徵，游泳速度極快。',
+        moves: [
+            { name: '水槍', type: '水', power: 50, color: '#38bdf8' },
+            { name: '水之波動', type: '水', power: 75, color: '#1d4ed8' }
+        ],
+        front: [
+            "..KK........KK..........",
+            ".KCCK.KKKKKKKCCK........",
+            ".KCCKKDDDDDDDKK.........",
+            "..KKDDDDWDDDDDDK........",
+            "..KDDDDDKKDDDDDK........",
+            "..KDDDDDDDDDDDDK........",
+            "...KDDDDDDDDDDK.........",
+            "....KKKKKKKKKK..........",
+            "...KEEEEEEEETK...KKKK...",
+            "..KDDDDEEEEETK..KCCCCK..",
+            ".KDDDDDDEEEETK.KCCWWCCK.",
+            ".KDDDDDDEEEETK.KCCWWCCK.",
+            "..KKDDDDEEEETK..KCCCCK..",
+            "....KDDDEEEETK...KKKK...",
+            "....KDDDDDDTTK..........",
+            "....KDDDDKKKK...........",
+            "...KDDDDK...............",
+            "...KKKKK................"
+        ],
+        back: [
+            "..KK........KK..........",
+            ".KCCK.KKKKKKKCCK........",
+            "..KKDDDDDDDDDKK.........",
+            "...KDDDDDDDDDK..........",
+            "...KTTTTTTTTTK..........",
+            "..KTTVTTTTVTTK...KKKK...",
+            "..KTTTTTTTTTTK..KCCCCK..",
+            "..KTTVTTTTVTTK.KCCWWCCK.",
+            "..KTTTTTTTTTTK.KCCWWCCK.",
+            "...KTTVTTVTTK...KCCCCK..",
+            "...KTTTTTTTTK....KKKK...",
+            "....KKKKKKKK............",
+            "....KDDDDDDK............",
+            "...KDDDDDDDDK...........",
+            "...KKKK..KKKK..........."
+        ]
+    },
+    bulbasaur: {
+        id: 1, name: '妙蛙種子', type: '草', hp: 45, atk: 13, def: 13, spd: 11,
+        desc: '背上的種子裡儲存著豐富的營養，會隨著身體成長一起越長越大。',
+        moves: [
+            { name: '撞擊', type: '一般', power: 40, color: '#e2e8f0' },
+            { name: '藤鞭', type: '草', power: 50, color: '#22c55e' }
+        ],
+        evolvesTo: 'ivysaur',
+        evolveLevel: 7,
+        front: [
+            "........KKKK............",
+            ".......KGGGGK...........",
+            "......KGGLLGGK..........",
+            ".....KGGGGGGGGK.........",
+            "...KKKGGGGGGGGK.........",
+            "..KCCKKMMMMMMK..........",
+            ".KCCCCCCCCCCCCK.........",
+            ".KCCWCCCCCCWCCK.........",
+            ".KCCKKCCCCCKCCK.........",
+            ".KCCCCCCCCCCCCK.........",
+            "..KCCCCCCCCCCK..........",
+            "..KCCMMCCCCMMCK.........",
+            "..KCCMMCCCCMMCK.........",
+            "...KKK......KKK........."
+        ],
+        back: [
+            "........KKKK............",
+            ".......KGGGGK...........",
+            "......KGGLLGGK..........",
+            ".....KGGGGGGGGK.........",
+            ".....KGGMGGMGGK.........",
+            "......KMMMMMMK..........",
+            ".....KCCCCCCCCK.........",
+            "....KCCMMCCMMCCK........",
+            "....KCCCCCCCCCCK........",
+            "....KCCMMCCMMCCK........",
+            ".....KCCCCCCCCK.........",
+            ".....KCCK..KCCK.........",
+            ".....KKKK..KKKK........."
+        ]
+    },
+    ivysaur: {
+        id: 2, name: '妙蛙草', type: '草', hp: 64, atk: 18, def: 18, spd: 16,
+        desc: '背上的花苞吸收養分後膨脹了起來，散發出淡淡香氣，準備迎向開花。',
+        moves: [
+            { name: '藤鞭', type: '草', power: 50, color: '#22c55e' },
+            { name: '飛葉快刀', type: '草', power: 75, color: '#15803d' }
+        ],
+        front: [
+            ".......KKKKKK...........",
+            "......KFFFFFFK..........",
+            ".....KFFNNNNFFK.........",
+            "....KGGGGGGGGGGK........",
+            "..KKKGGGGGGGGGGK........",
+            ".KBBKKMMMMMMMMK.........",
+            "KBBBBBBBBBBBBBBK........",
+            "KBBWBBBBBBWBBBBK........",
+            "KBBKKBBBBBKBBBBK........",
+            "KBBBBBBBBBBBBBBK........",
+            ".KBBBBBBBBBBBBK.........",
+            ".KBBMMBBBBMMBBK.........",
+            ".KBBMMBBBBMMBBK.........",
+            "..KKK......KKK.........."
+        ],
+        back: [
+            ".......KKKKKK...........",
+            "......KFFFFFFK..........",
+            ".....KFFNNNNFFK.........",
+            "....KGGGGGGGGGGK........",
+            "....KGGMGGGGMGGK........",
+            ".....KMMMMMMMMK.........",
+            "....KBBBBBBBBBBK........",
+            "...KBBMMBBBBMMBBK.......",
+            "...KBBBBBBBBBBBBK.......",
+            "...KBBMMBBBBMMBBK.......",
+            "....KBBBBBBBBBBK........",
+            "....KBBK....KBBK........",
+            "....KKKK....KKKK........"
+        ]
+    },
+    pikachu: {
+        id: 25, name: '皮卡丘', type: '電', hp: 35, atk: 15, def: 9, spd: 17,
+        desc: '臉頰兩側有小小的電力袋，遇見危機時會釋放出強烈的十萬伏特。',
+        moves: [
+            { name: '電光一閃', type: '一般', power: 40, color: '#fef08a' },
+            { name: '電擊', type: '電', power: 50, color: '#facc15' }
+        ],
+        evolvesTo: 'raichu',
+        evolveLevel: 7,
+        front: [
+            "..KK..........KK........",
+            ".KYYK........KYYK.......",
+            ".KYYK........KYYK.......",
+            "..KYYKKKKKKKKYYK........",
+            "..KYYYYYYYYYYYYK........",
+            ".KYYYYKYYYYKYYYYK.......",
+            ".KYYYYYYYYYYYYYYK.......",
+            ".KYYFFYYYYYYFFYYK....KK.",
+            "..KYYYYYYYYYYYYK....KYYK",
+            "...KYYYYYYYYYYK....KYYK.",
+            "..KYYYYYYYYYYYYK..KYYK..",
+            "..KYYYYYYYYYYYYKKKTTK...",
+            "...KYYYYYYYYYYYYKKKK....",
+            "...KYYYYYYYYYYK.........",
+            "....KYYK..KYYK..........",
+            "....KKKK..KKKK.........."
+        ],
+        back: [
+            "..KK..........KK........",
+            ".KYYK........KYYK.......",
+            "..KYYKKKKKKKKYYK........",
+            "..KYYYYYYYYYYYYK........",
+            "..KYYYYYYYYYYYYK.....KK.",
+            "..KYYTTTTTTYYYYK....KYYK",
+            "..KYYYYYYYYYYYYK...KYYK.",
+            "..KYYTTTTTTYYYYK..KYYK..",
+            "..KYYYYYYYYYYYYKKKTTK...",
+            "...KYYYYYYYYYYYKKKK.....",
+            "...KYYYYYYYYYYK.........",
+            "....KYYK..KYYK..........",
+            "....KKKK..KKKK.........."
+        ]
+    },
+    raichu: {
+        id: 26, name: '雷丘', type: '電', hp: 56, atk: 22, def: 14, spd: 23,
+        desc: '體內積蓄過多電力時會變得具有攻擊性，長尾巴能像避雷針一樣放電。',
+        moves: [
+            { name: '電光一閃', type: '一般', power: 45, color: '#fef08a' },
+            { name: '十萬伏特', type: '電', power: 78, color: '#facc15' }
+        ],
+        front: [
+            ".KKK..........KKK.......",
+            "KTTTK........KTTTK......",
+            ".KYYK........KYYK.......",
+            "..KOOOKKKKKKOOOK........",
+            "..KOOOOOOOOOOOOK........",
+            ".KOOOOKOOOOKOOOOK.......",
+            ".KOOOOOOOOOOOOOOK.......",
+            ".KOOYYOOOOOOYYOOK....KK.",
+            "..KOOOOOOOOOOOOK....KYYK",
+            "...KOOOOOOOOOOK....KYYK.",
+            "..KOOOEEEEEOOOOK..KYYK..",
+            "..KOOOEEEEEOOOOKKKTTK...",
+            "...KOOOOOOOOOOOOKKKK....",
+            "...KOOOOOOOOOOK.........",
+            "....KOOK..KOOK..........",
+            "....KKKK..KKKK.........."
+        ],
+        back: [
+            ".KKK..........KKK.......",
+            "KTTTK........KTTTK......",
+            "..KOOOKKKKKKOOOK........",
+            "..KOOOOOOOOOOOOK........",
+            "..KOOOOOOOOOOOOK.....KK.",
+            "..KOOTTTTTTOOOOK....KYYK",
+            "..KOOOOOOOOOOOOK...KYYK.",
+            "..KOOTTTTTTOOOOK..KYYK..",
+            "..KOOOOOOOOOOOOKKKTTK...",
+            "...KOOOOOOOOOOOKKKK.....",
+            "...KOOOOOOOOOOK.........",
+            "....KOOK..KOOK..........",
+            "....KKKK..KKKK.........."
+        ]
+    },
+    pidgey: {
+        id: 16, name: '波波', type: '飛行', hp: 36, atk: 12, def: 10, spd: 14,
+        desc: '性格溫馴的小鳥寶可夢，遇到敵人時會用力拍動翅膀揚起沙塵。',
+        moves: [
+            { name: '撞擊', type: '一般', power: 35, color: '#e2e8f0' },
+            { name: '起風', type: '飛行', power: 45, color: '#bae6fd' }
+        ],
+        evolvesTo: 'pidgeotto',
+        evolveLevel: 7,
+        front: [
+            "......KKKK..............",
+            ".....KTTTTK.............",
+            "....KTEEEETK............",
+            "....KTEKWEEETK..........",
+            "...KYYTEEEEETK..........",
+            "....KKTEEEETTK..........",
+            ".....KTTTTTTTK..........",
+            "...KTTTTTTTTTTTK........",
+            "..KTTTTTEEEEETTTK.......",
+            "..KTTTTTEEEEETTTK.......",
+            "...KTTTTEEEEETTK........",
+            ".....KKKKKKKKK..........",
+            ".....KYYK.KYYK.........."
+        ],
+        back: [
+            "......KKKK..............",
+            ".....KTTTTK.............",
+            "....KTTTTTTK............",
+            "...KTTTTTTTTK...........",
+            "..KTTTTTTTTTTK..........",
+            "..KTTTTTTTTTTK..........",
+            "...KTTTTTTTTK...........",
+            "....KKKKKKKK............"
+        ]
+    },
+    pidgeotto: {
+        id: 17, name: '比比鳥', type: '飛行', hp: 58, atk: 18, def: 15, spd: 20,
+        desc: '頭上長著漂亮的粉紅長羽冠，擁有極廣的領地意識與銳利雙爪。',
+        moves: [
+            { name: '起風', type: '飛行', power: 50, color: '#bae6fd' },
+            { name: '翅膀攻擊', type: '飛行', power: 72, color: '#38bdf8' }
+        ],
+        front: [
+            "....KKKKKK..............",
+            "...KFFFFFFK.............",
+            "..KFFTTTTFFK............",
+            "...KTEKWEEETK...........",
+            "..KYYTEEEEETK...........",
+            "...KKTEEEETTK...........",
+            "....KTTTTTTTK...........",
+            "..KTTTTTTTTTTTK.........",
+            ".KTTTTTEEEEETTTK........",
+            ".KTTTTTEEEEETTTK........",
+            "..KTTTTEEEEETTK.........",
+            "....KKKKKKKKK...........",
+            "....KYYK.KYYK..........."
+        ],
+        back: [
+            "....KKKKKK..............",
+            "...KFFFFFFK.............",
+            "..KTTTTTTTTK............",
+            ".KTTTTTTTTTTK...........",
+            "KTTTTTTTTTTTTK..........",
+            "KTTTTTTTTTTTTK..........",
+            ".KTTTTTTTTTTK...........",
+            "..KKKKKKKKKK............"
+        ]
+    },
+    rattata: {
+        id: 19, name: '小拉達', type: '一般', hp: 32, atk: 13, def: 9, spd: 15,
+        desc: '生命力極強，不管在任何環境都能迅速繁殖，門牙會不斷生長。',
+        moves: [
+            { name: '撞擊', type: '一般', power: 35, color: '#e2e8f0' },
+            { name: '必殺門牙', type: '一般', power: 45, color: '#ffffff' }
+        ],
+        evolvesTo: 'raticate',
+        evolveLevel: 7,
+        front: [
+            "...KK......KK...........",
+            "..KPPK....KPPK..........",
+            "..KPPKKKKKKPPK..........",
+            ".KPPPPPPPPPPPPK.........",
+            ".KPPKWPPPPPPWKPK........",
+            ".KPPPPPPPPPPPPK.........",
+            "..KPPPPWWWWPPPPK........",
+            "...KPPPWWWWPPPK.........",
+            "...KPPPEEEEPPPK...KK....",
+            "....KPPPPPPPPK...KPPK...",
+            ".....KPPK.KPPK....KK....",
+            ".....KKK...KKK.........."
+        ],
+        back: [
+            "...KK......KK...........",
+            "..KPPKKKKKKPPK..........",
+            ".KPPPPPPPPPPPPK.........",
+            ".KPPPPPPPPPPPPK.........",
+            "...KPPPPPPPPK...KK......",
+            "....KPPPPPPK...KPPK.....",
+            ".....KPPK.KPPK..KK......"
+        ]
+    },
+    raticate: {
+        id: 20, name: '拉達', type: '一般', hp: 55, atk: 21, def: 15, spd: 22,
+        desc: '強壯的門牙連水泥牆都能啃碎，長長的鬍鬚用來維持身體平衡。',
+        moves: [
+            { name: '必殺門牙', type: '一般', power: 55, color: '#ffffff' },
+            { name: '憤怒門牙', type: '一般', power: 75, color: '#facc15' }
+        ],
+        front: [
+            "..KKK......KKK..........",
+            ".KTTTK....KTTTK.........",
+            ".KTTTKKKKKKTTTK.........",
+            "KTTTTTTTTTTTTTTK........",
+            "KTTKWTTTTTTWKTTK........",
+            "KTTTTTTTTTTTTTTK........",
+            ".KTTTTWWWWTTTTK.........",
+            "..KTTTWWWWTTTK..........",
+            "..KTTTEEEETTTK...KK.....",
+            "...KTTTTTTTTK...KEEK....",
+            "....KTTK.KTTK....KK.....",
+            "....KKK...KKK..........."
+        ],
+        back: [
+            "..KKK......KKK..........",
+            ".KTTTKKKKKKTTTK.........",
+            "KTTTTTTTTTTTTTTK........",
+            "KTTTTTTTTTTTTTTK........",
+            "..KTTTTTTTTTTK...KK.....",
+            "...KTTTTTTTTK...KEEK....",
+            "....KTTK.KTTK....KK....."
+        ]
+    },
+    onix: {
+        id: 95, name: '大岩蛇', type: '岩石', hp: 62, atk: 15, def: 20, spd: 12,
+        desc: '深灰道館館主小剛的王牌夥伴，身體由巨大的堅硬岩石一節節連成。',
+        moves: [
+            { name: '撞擊', type: '一般', power: 40, color: '#e2e8f0' },
+            { name: '落石', type: '岩石', power: 55, color: '#94a3b8' }
+        ],
+        front: [
+            ".......KKKK.............",
+            "......KHHHHK............",
+            ".....KHHHHHHK...........",
+            "....KHHKWHHHHK..........",
+            "....KHHHHHHHHK..........",
+            ".....KHHHHHHK...........",
+            "......KSSSSK............",
+            ".....KSSSSSSK...........",
+            "....KSSSSSSSSK....KKKK..",
+            "....KSSSSSSSSK...KSSSSK.",
+            ".....KSSSSSSK...KSSSSSSK",
+            "......KAAAAK....KSSSSSSK",
+            ".......KAAAAKKKKKAAAAAK.",
+            "........KAAAAAAAAAAAAK..",
+            ".........KKKKKKKKKKKK..."
+        ],
+        back: [
+            ".......KKKK.............",
+            "......KHHHHK............",
+            ".....KHHHHHHK...........",
+            "......KSSSSK............",
+            ".....KSSSSSSK...........",
+            "....KSSSSSSSSK..........",
+            ".....KAAAAAAK...........",
+            "......KKKKKK............"
+        ]
+    }
+};
+
+// 5. 關都地圖資料 (真新鎮與 1 號道路、大木研究所、寶可夢中心、深灰道館)
+const MAPS = {
+    pallet: {
+        name: '真新鎮 · 1號道路',
+        cols: 16,
+        rows: 16,
+        grid: [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,7,7,7,1,3,3,3,3,1,6,6,6,6,1,1],
+            [1,5,8,5,1,3,3,3,3,1,5,5,8,5,1,1],
+            [1,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1],
+            [1,0,3,3,3,2,3,3,3,3,2,3,3,0,1,1],
+            [1,0,3,3,3,2,3,3,3,3,2,3,3,0,1,1],
+            [1,0,0,17,0,2,2,2,2,2,2,0,0,0,1,1],
+            [1,0,0,0,0,2,0,0,0,0,2,0,0,0,1,1],
+            [1,6,6,6,0,2,0,6,6,6,2,0,0,0,1,1],
+            [1,5,8,5,0,2,0,5,8,5,2,0,0,0,1,1],
+            [1,2,2,2,2,2,2,2,2,2,2,0,0,0,1,1],
+            [1,0,0,0,0,2,0,0,0,0,0,0,0,0,1,1],
+            [1,4,4,4,0,2,0,5,5,5,5,5,0,0,1,1],
+            [1,4,4,4,0,2,0,5,5,8,5,5,0,0,1,1],
+            [1,4,4,4,0,2,2,2,2,2,0,0,0,0,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        portals: {
+            '9,13': { map: 'oaklab', x: 4, y: 6, dir: 'up' },
+            '12,2': { map: 'pokecenter', x: 4, y: 6, dir: 'up' },
+            '2,2':  { map: 'gym', x: 4, y: 7, dir: 'up' }
+        },
+        signs: {
+            '3,6': ['木牌告示：往北穿過 1 號道路草叢，可抵達「深灰道館」與「寶可夢中心」！'],
+            '2,9': ['這裡是赤紅的家，屋內整理得一塵不染。'],
+            '8,9': ['宿敵小茂的家，門口貼著「正在關都地區修行中」的字條。']
+        }
+    },
+    oaklab: {
+        name: '大木博士研究所',
+        cols: 10,
+        rows: 9,
+        grid: [
+            [5,5,5,5,5,5,5,5,5,5],
+            [5,10,10,9,9,9,10,10,5,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,11,12,13,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,5,5,5,8,5,5,5,5,5],
+            [5,5,5,5,5,5,5,5,5,5]
+        ],
+        portals: {
+            '4,7': { map: 'pallet', x: 9, y: 14, dir: 'down' }
+        },
+        signs: {}
+    },
+    pokecenter: {
+        name: '寶可夢中心 (PC)',
+        cols: 10,
+        rows: 9,
+        grid: [
+            [5,5,5,5,5,5,5,5,5,5],
+            [5,16,9,9,14,9,9,10,5,5],
+            [5,9,10,10,10,10,10,10,5,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,5,5,5,8,5,5,5,5,5],
+            [5,5,5,5,5,5,5,5,5,5]
+        ],
+        portals: {
+            '4,7': { map: 'pallet', x: 12, y: 3, dir: 'down' }
+        },
+        signs: {}
+    },
+    gym: {
+        name: '深灰市岩石道館',
+        cols: 10,
+        rows: 9,
+        grid: [
+            [5,5,5,5,5,5,5,5,5,5],
+            [5,1,9,9,15,9,9,1,5,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,1,9,9,9,9,9,1,5,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,1,9,9,9,9,9,1,5,5],
+            [5,9,9,9,9,9,9,9,9,5],
+            [5,5,5,5,8,5,5,5,5,5],
+            [5,5,5,5,5,5,5,5,5,5]
+        ],
+        portals: {
+            '4,7': { map: 'pallet', x: 2, y: 3, dir: 'down' }
+        },
+        signs: {}
+    }
+};
+
+// 6. 遊戲全局狀態
+const gameState = {
+    screen: 'TITLE',
+    frame: 0,
+    monoMode: false,
+    hasSave: false,
+    titleCursor: 0,
+    player: {
+        map: 'oaklab',
+        x: 4,
+        y: 5,
+        dir: 'up',
+        stepToggle: 0
+    },
+    team: [],
+    bag: {
+        pokeball: 5,
+        potion: 3
+    },
+    badges: {
+        boulder: false
+    },
+    dialog: {
+        active: false,
+        text: '',
+        charIndex: 0,
+        queue: [],
+        onComplete: null
+    },
+    battle: null,
+    pendingBattle: null,
+    evolution: null,
+    transitionTimer: 0,
+    healAnimTimer: 0
+};
+
+function createPokemon(speciesKey, level = 5) {
+    const spec = SPECIES[speciesKey];
+    const maxHp = spec.hp + level * 3;
+    return {
+        speciesKey,
+        name: spec.name,
+        type: spec.type,
+        level,
+        maxHp,
+        hp: maxHp,
+        atk: spec.atk + Math.floor(level * 1.4),
+        def: spec.def + Math.floor(level * 1.3),
+        spd: spec.spd + Math.floor(level * 1.3),
+        exp: 0,
+        nextExp: level * 20,
+        moves: JSON.parse(JSON.stringify(spec.moves))
+    };
+}
+
+// 7. 存檔與讀檔系統（支援雙重儲存與存檔代碼）
+let memoryBackupSave = null;
+
+function readRawSave() {
+    let raw = null;
+    try {
+        raw = localStorage.getItem(SAVE_KEY);
+    } catch (e) {}
+    if (!raw && window.name && window.name.startsWith('PCRIMSON:')) {
+        raw = window.name.slice(9);
+    }
+    if (!raw && memoryBackupSave) {
+        raw = memoryBackupSave;
+    }
+    return raw;
+}
+
+function checkSaveExists() {
+    const raw = readRawSave();
+    gameState.hasSave = !!raw;
+    const statusEl = document.getElementById('trainerSaveStatus');
+    const codeInput = document.getElementById('saveCodeInput');
+    if (raw) {
+        try {
+            const parsed = JSON.parse(raw);
+            const lead = parsed.team && parsed.team[0] ? `${parsed.team[0].name} Lv.${parsed.team[0].level}` : '無夥伴';
+            if (statusEl) statusEl.textContent = `已有存檔（排頭：${lead}）`;
+            if (codeInput) codeInput.value = btoa(encodeURIComponent(raw));
+        } catch (e) {}
+    } else {
+        if (statusEl) statusEl.textContent = '尚未偵測到存檔';
+    }
+}
+
+function saveGameProgress() {
+    if (gameState.screen === 'BATTLE' || gameState.screen === 'EVOLUTION') {
+        showToastMsg('⚠️ 戰鬥或進化中無法存檔');
+        return;
+    }
+    const data = {
+        player: gameState.player,
+        team: gameState.team,
+        bag: gameState.bag,
+        badges: gameState.badges
+    };
+    const raw = JSON.stringify(data);
+    memoryBackupSave = raw;
+    try { localStorage.setItem(SAVE_KEY, raw); } catch (e) {}
+    try { window.name = 'PCRIMSON:' + raw; } catch (e) {}
+
+    gameState.hasSave = true;
+    gameState.titleCursor = 0;
+    sfx.confirm();
+    checkSaveExists();
+    showToastMsg('✅ 進度已保存！可隨時按「讀取進度」');
+}
+
+function loadGameProgress() {
+    if (gameState.screen === 'BATTLE' || gameState.screen === 'EVOLUTION') {
+        showToastMsg('⚠️ 戰鬥或進化中無法讀檔');
+        return;
+    }
+    const raw = readRawSave();
+    if (!raw) {
+        sfx.bump();
+        showToastMsg('⚠️ 找不到存檔，請先按「紀錄存檔」！');
+        return;
+    }
+    try {
+        const data = JSON.parse(raw);
+        gameState.player = data.player || gameState.player;
+        gameState.team = data.team || [];
+        gameState.bag = data.bag || { pokeball: 5, potion: 3 };
+        gameState.badges = data.badges || { boulder: false };
+        gameState.dialog.active = false;
+        gameState.screen = 'OVERWORLD';
+        sfx.confirm();
+        updateWebSidebarUI();
+        showToastMsg('📂 已成功讀取上次進度！');
+        showDialog(['歡迎回來，赤紅！已成功讀取上次的冒險紀錄。']);
+    } catch (e) {
+        showToastMsg('❌ 存檔格式錯誤');
+    }
+}
+
+function importSaveCode() {
+    const codeInput = document.getElementById('saveCodeInput');
+    if (!codeInput || !codeInput.value.trim()) {
+        showToastMsg('⚠️ 請先貼上存檔代碼');
+        return;
+    }
+    try {
+        const raw = decodeURIComponent(atob(codeInput.value.trim()));
+        JSON.parse(raw);
+        memoryBackupSave = raw;
+        try { localStorage.setItem(SAVE_KEY, raw); } catch (e) {}
+        try { window.name = 'PCRIMSON:' + raw; } catch (e) {}
+        gameState.hasSave = true;
+        loadGameProgress();
+        switchTab('play');
+    } catch (e) {
+        showToastMsg('❌ 無效的存檔代碼');
+    }
+}
+
+function showToastMsg(msg) {
+    const toast = document.getElementById('saveToast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    setTimeout(() => {
+        toast.style.opacity = '0';
+    }, 2200);
+}
+
+function startNewGame() {
+    gameState.player = { map: 'oaklab', x: 4, y: 5, dir: 'up', stepToggle: 0 };
+    gameState.team = [];
+    gameState.bag = { pokeball: 5, potion: 3 };
+    gameState.badges = { boulder: false };
+    gameState.screen = 'OVERWORLD';
+    sfx.confirm();
+    updateWebSidebarUI();
+    showDialog([
+        '大木博士：歡迎來到寶可夢的世界！我是大木博士。',
+        '赤紅，你的傳奇冒險即將展開！右前方實驗桌上有三顆精靈球。',
+        '走過去面對精靈球按下 A 鍵，挑選你最信賴的夥伴吧！'
+    ]);
+}
+
+// 8. 對話框、地圖移動與互動系統
+function showDialog(lines, onComplete = null) {
+    gameState.dialog.active = true;
+    gameState.dialog.queue = [...lines];
+    gameState.dialog.text = gameState.dialog.queue.shift() || '';
+    gameState.dialog.charIndex = 0;
+    gameState.dialog.onComplete = onComplete;
+}
+
+function advanceDialog() {
+    if (!gameState.dialog.active) return;
+    if (gameState.dialog.charIndex < gameState.dialog.text.length) {
+        gameState.dialog.charIndex = gameState.dialog.text.length;
+        return;
+    }
+    if (gameState.dialog.queue.length > 0) {
+        gameState.dialog.text = gameState.dialog.queue.shift();
+        gameState.dialog.charIndex = 0;
+        sfx.blip();
+    } else {
+        gameState.dialog.active = false;
+        const cb = gameState.dialog.onComplete;
+        gameState.dialog.onComplete = null;
+        if (cb) cb();
+    }
+}
+
+function isTileWalkable(tileId) {
+    return tileId === 0 || tileId === 2 || tileId === 3 || tileId === 8 || tileId === 9;
+}
+
+function tryMovePlayer(dir) {
+    if (gameState.dialog.active) return;
+    const p = gameState.player;
+    p.dir = dir;
+
+    let nx = p.x;
+    let ny = p.y;
+    if (dir === 'up') ny--;
+    else if (dir === 'down') ny++;
+    else if (dir === 'left') nx--;
+    else if (dir === 'right') nx++;
+
+    const m = MAPS[p.map];
+    if (ny < 0 || ny >= m.rows || nx < 0 || nx >= m.cols) {
+        sfx.bump();
+        return;
+    }
+
+    const portalKey = `${nx},${ny}`;
+    if (m.portals && m.portals[portalKey]) {
+        const dest = m.portals[portalKey];
+        p.map = dest.map;
+        p.x = dest.x;
+        p.y = dest.y;
+        p.dir = dest.dir;
+        sfx.confirm();
+        updateWebSidebarUI();
+        return;
+    }
+
+    const targetTile = m.grid[ny][nx];
+    if (!isTileWalkable(targetTile)) {
+        sfx.bump();
+        return;
+    }
+
+    p.x = nx;
+    p.y = ny;
+    p.stepToggle = p.stepToggle === 0 ? 1 : 0;
+
+    // 踩到高草叢機率遇敵
+    if (targetTile === 3) {
+        if (gameState.team.length === 0) {
+            showDialog(['大木博士的聲音：等等！草叢裡有野生寶可夢，先回研究所選一隻夥伴吧！']);
+            return;
+        }
+        if (Math.random() < 0.28) {
+            triggerWildEncounter();
+        }
+    }
+}
+
+function interactFrontTile() {
+    const p = gameState.player;
+    const m = MAPS[p.map];
+    let fx = p.x;
+    let fy = p.y;
+    if (p.dir === 'up') fy--;
+    else if (p.dir === 'down') fy++;
+    else if (p.dir === 'left') fx--;
+    else if (p.dir === 'right') fx++;
+
+    if (fy < 0 || fy >= m.rows || fx < 0 || fx >= m.cols) return;
+
+    const signKey = `${fx},${fy}`;
+    if (m.signs && m.signs[signKey]) {
+        sfx.blip();
+        showDialog(m.signs[signKey]);
+        return;
+    }
+
+    const tile = m.grid[fy][fx];
+
+    // 大木研究所挑選御三家精靈球
+    if (tile === 11 || tile === 12 || tile === 13) {
+        if (gameState.team.length > 0) {
+            showDialog(['這顆精靈球已經是空著的了，好好培育你的夥伴吧！']);
+            return;
+        }
+        const starterMap = {
+            11: { key: 'charmander', label: '火屬性寶可夢「小火龍」' },
+            12: { key: 'squirtle', label: '水屬性寶可夢「傑尼龜」' },
+            13: { key: 'bulbasaur', label: '草屬性寶可夢「妙蛙種子」' }
+        };
+        const chosen = starterMap[tile];
+        sfx.levelUp();
+        gameState.team.push(createPokemon(chosen.key, 5));
+        updateWebSidebarUI();
+        showDialog([
+            `你調查了精靈球，裡面是${chosen.label}！`,
+            `赤紅：就決定是你了！${SPECIES[chosen.key].name}！`,
+            '提示：前往北邊 1 號道路草叢鍛鍊升至 Lv.7 還能觸發進化喔！'
+        ]);
+        return;
+    }
+
+    // 寶可夢中心喬伊小姐補血
+    if (tile === 14 || (p.map === 'pokecenter' && fy === 2 && fx === 4)) {
+        if (gameState.team.length === 0) {
+            showDialog(['喬伊小姐：歡迎來到寶可夢中心！等你領取夥伴後隨時來找我回復體力喔！']);
+            return;
+        }
+        sfx.heal();
+        gameState.healAnimTimer = 50;
+        gameState.team.forEach(pk => { pk.hp = pk.maxHp; });
+        gameState.bag.pokeball = Math.max(gameState.bag.pokeball, 5);
+        gameState.bag.potion = Math.max(gameState.bag.potion, 3);
+        updateWebSidebarUI();
+        showDialog([
+            '喬伊小姐：歡迎來到寶可夢中心！我來幫你的夥伴們恢復元氣吧！',
+            '叮～叮～咚叮！你的寶可夢已經完全恢復健康，並補充了精靈球與傷藥！'
+        ]);
+        return;
+    }
+
+    // 深灰道館館主小剛挑戰
+    if (tile === 15) {
+        if (gameState.team.length === 0) {
+            showDialog(['館主小剛：你還沒擁有自己的寶可夢，先去大木研究所吧！']);
+            return;
+        }
+        if (gameState.badges.boulder) {
+            showDialog(['館主小剛：你已經擁有代表深灰道館榮耀的「灰色徽章」了，繼續邁向聯盟冠軍吧！']);
+            return;
+        }
+        showDialog([
+            '館主小剛：我是深灰道館館主小剛！我堅如磐石的意志絕不會動搖！',
+            '準備好見識岩石系寶可夢的真正實力了嗎？放馬過來吧！'
+        ], () => {
+            startBattle(createPokemon('onix', 7), true);
+        });
+    }
+}
+
+// 9. 戰鬥與收服系統
+function triggerWildEncounter() {
+    const pool = ['pidgey', 'rattata', 'pikachu'];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const leadLvl = gameState.team[0] ? gameState.team[0].level : 5;
+    const wildLvl = Math.max(3, Math.min(7, leadLvl + Math.floor(Math.random() * 2) - 1));
+    startBattle(createPokemon(pick, wildLvl), false);
+}
+
+function startBattle(enemyMon, isGym = false) {
+    if (gameState.screen === 'TRANSITION' || gameState.screen === 'BATTLE') return;
+    const healthyIdx = gameState.team.findIndex(p => p.hp > 0);
+    if (healthyIdx === -1) {
+        showDialog(['隊伍中的所有寶可夢都失去戰鬥能力了！快去寶可夢中心治療吧！']);
+        return;
+    }
+    if (healthyIdx > 0) {
+        const ready = gameState.team.splice(healthyIdx, 1)[0];
+        gameState.team.unshift(ready);
+    }
+
+    sfx.encounter();
+    gameState.transitionTimer = 42;
+    gameState.screen = 'TRANSITION';
+    gameState.pendingBattle = {
+        enemy: enemyMon,
+        playerMon: gameState.team[0],
+        isGym,
+        menuState: 'MAIN',
+        cursor: 0,
+        message: isGym ? `館主小剛派出了 ${enemyMon.name}！` : `野生的 ${enemyMon.name} 跳出來了！`,
+        fxTimer: 0,
+        fxTarget: 'enemy',
+        fxColor: '#ffffff',
+        ballAnim: false
+    };
+}
+
+const TYPE_CHART = {
+    '火': { '草': 1.8, '水': 0.6, '岩石': 0.6, '火': 0.6 },
+    '水': { '火': 1.8, '岩石': 1.8, '草': 0.6, '電': 0.6, '水': 0.6 },
+    '草': { '水': 1.8, '岩石': 1.8, '火': 0.6, '飛行': 0.6, '草': 0.6 },
+    '電': { '水': 1.8, '飛行': 1.8, '草': 0.6, '岩石': 0.5, '電': 0.6 },
+    '飛行': { '草': 1.8, '岩石': 0.6, '電': 0.6 },
+    '岩石': { '火': 1.8, '飛行': 1.8, '水': 0.6, '草': 0.6 },
+    '一般': { '岩石': 0.6 }
+};
+
+function calculateDamage(attacker, defender, move) {
+    const mult = (TYPE_CHART[move.type] && TYPE_CHART[move.type][defender.type]) || 1.0;
+    const base = (((2 * attacker.level / 5 + 2) * move.power * (attacker.atk / defender.def)) / 18) + 3;
+    const variance = 0.9 + Math.random() * 0.2;
+    const dmg = Math.max(1, Math.floor(base * mult * variance));
+    return { dmg, mult };
+}
+
+function executePlayerMove(moveIdx) {
+    const b = gameState.battle;
+    if (!b || b.busy) return;
+    b.busy = true;
+    const pMon = b.playerMon;
+    const eMon = b.enemy;
+    const move = pMon.moves[moveIdx];
+    const { dmg, mult } = calculateDamage(pMon, eMon, move);
+
+    sfx.hit();
+    b.fxTimer = 18;
+    b.fxTarget = 'enemy';
+    b.fxColor = move.color || '#ffffff';
+    b.message = `${pMon.name} 使出了 ${move.name}！${mult > 1.2 ? '效果絕佳！' : mult < 0.8 ? '效果不太好...' : ''}`;
+
+    setTimeout(() => {
+        if (!gameState.battle) return;
+        eMon.hp = Math.max(0, eMon.hp - dmg);
+        if (eMon.hp <= 0) {
+            handleBattleVictory();
+        } else {
+            executeEnemyTurn();
+        }
+    }, 650);
+}
+
+function executeEnemyTurn() {
+    const b = gameState.battle;
+    if (!b) return;
+    const pMon = b.playerMon;
+    const eMon = b.enemy;
+    const move = eMon.moves[Math.floor(Math.random() * eMon.moves.length)];
+    const { dmg, mult } = calculateDamage(eMon, pMon, move);
+
+    sfx.hit();
+    b.fxTimer = 18;
+    b.fxTarget = 'player';
+    b.fxColor = move.color || '#ffffff';
+    b.message = `敵方的 ${eMon.name} 使出了 ${move.name}！${mult > 1.2 ? '效果絕佳！' : ''}`;
+
+    setTimeout(() => {
+        if (!gameState.battle) return;
+        pMon.hp = Math.max(0, pMon.hp - dmg);
+        updateWebSidebarUI();
+        if (pMon.hp <= 0) {
+            const nextIdx = gameState.team.findIndex(p => p.hp > 0);
+            if (nextIdx !== -1) {
+                const nextMon = gameState.team.splice(nextIdx, 1)[0];
+                gameState.team.unshift(nextMon);
+                b.playerMon = nextMon;
+                b.menuState = 'MAIN';
+                b.cursor = 0;
+                b.busy = false;
+                b.message = `去吧！${nextMon.name}！要做什麼？`;
+                updateWebSidebarUI();
+            } else {
+                b.message = '眼前一片漆黑... 赤紅緊急趕回了寶可夢中心！';
+                setTimeout(() => {
+                    gameState.battle = null;
+                    gameState.screen = 'OVERWORLD';
+                    gameState.player = { map: 'pokecenter', x: 4, y: 4, dir: 'up', stepToggle: 0 };
+                    gameState.team.forEach(p => { p.hp = p.maxHp; });
+                    updateWebSidebarUI();
+                    showDialog(['喬伊小姐：你的夥伴們已經在寶可夢中心恢復元氣了，下次小心一點喔！']);
+                }, 1100);
+            }
+        } else {
+            b.menuState = 'MAIN';
+            b.cursor = 0;
+            b.busy = false;
+            b.message = `${pMon.name} 要做什麼？`;
+        }
+    }, 650);
+}
+
+function useBattleItem(itemType) {
+    const b = gameState.battle;
+    if (!b || b.busy) return;
+    if (itemType === 'potion') {
+        if (gameState.bag.potion <= 0) {
+            sfx.bump();
+            b.message = '傷藥已經用完了！';
+            return;
+        }
+        b.busy = true;
+        gameState.bag.potion--;
+        const pMon = b.playerMon;
+        pMon.hp = Math.min(pMon.maxHp, pMon.hp + 25);
+        sfx.heal();
+        b.message = `對 ${pMon.name} 使用了傷藥！體力恢復了！`;
+        updateWebSidebarUI();
+        setTimeout(() => executeEnemyTurn(), 700);
+    } else if (itemType === 'pokeball') {
+        if (b.isGym) {
+            sfx.bump();
+            b.message = '不能收服道館館主的寶可夢！';
+            return;
+        }
+        if (gameState.bag.pokeball <= 0) {
+            sfx.bump();
+            b.message = '精靈球已經用完了！';
+            return;
+        }
+        b.busy = true;
+        gameState.bag.pokeball--;
+        b.ballAnim = true;
+        sfx.blip();
+        b.message = `赤紅用力擲出了精靈球！`;
+        updateWebSidebarUI();
+
+        const hpRatio = b.enemy.hp / b.enemy.maxHp;
+        const catchChance = Math.min(0.92, (1 - hpRatio * 0.65) + 0.25);
+
+        setTimeout(() => {
+            if (!gameState.battle) return;
+            b.ballAnim = false;
+            if (Math.random() < catchChance) {
+                sfx.levelUp();
+                b.message = `太棒了！成功收服了野生 ${b.enemy.name}！`;
+                if (gameState.team.length < 6) {
+                    gameState.team.push(b.enemy);
+                }
+                updateWebSidebarUI();
+                setTimeout(() => {
+                    gameState.battle = null;
+                    gameState.screen = 'OVERWORLD';
+                }, 1100);
+            } else {
+                sfx.bump();
+                b.message = `啊！差一點就收服到了，${b.enemy.name} 掙脫了！`;
+                setTimeout(() => executeEnemyTurn(), 700);
+            }
+        }, 900);
+    }
+}
+
+function handleBattleVictory() {
+    const b = gameState.battle;
+    const pMon = b.playerMon;
+    const eMon = b.enemy;
+    const gainedExp = eMon.level * 12 + (b.isGym ? 35 : 8);
+    pMon.exp += gainedExp;
+    sfx.levelUp();
+    b.message = `擊敗了 ${eMon.name}！獲得 ${gainedExp} 點經驗值！`;
+
+    let leveledUp = false;
+    while (pMon.exp >= pMon.nextExp) {
+        pMon.exp -= pMon.nextExp;
+        pMon.level++;
+        pMon.nextExp = pMon.level * 20;
+        pMon.maxHp += 5;
+        pMon.hp = pMon.maxHp;
+        pMon.atk += 2;
+        pMon.def += 2;
+        pMon.spd += 2;
+        leveledUp = true;
+    }
+
+    setTimeout(() => {
+        if (!gameState.battle) return;
+        const wasGym = b.isGym;
+        gameState.battle = null;
+        updateWebSidebarUI();
+
+        const spec = SPECIES[pMon.speciesKey];
+        if (spec && spec.evolvesTo && pMon.level >= (spec.evolveLevel || 7)) {
+            startEvolutionScene(pMon, spec.evolvesTo, wasGym);
+            return;
+        }
+
+        gameState.screen = 'OVERWORLD';
+        if (wasGym) {
+            gameState.badges.boulder = true;
+            updateWebSidebarUI();
+            showDialog([
+                '館主小剛：真是太精彩了！你的力量與夥伴之間的羈絆讓我甘拜下風。',
+                '這枚「灰色徽章」是聯盟認可的證明，請收下吧！',
+                '恭喜赤紅制霸深灰道館！你可以繼續在關都冒險或隨時存檔記錄榮耀！'
+            ]);
+        } else if (leveledUp) {
+            showDialog([`${pMon.name} 升到了 Lv.${pMon.level}！全能力大幅提升了！`]);
+        }
+    }, 1050);
+}
+
+// 10. 寶可夢進化過場系統
+function startEvolutionScene(mon, targetKey, pendingGymWin = false) {
+    sfx.levelUp();
+    gameState.screen = 'EVOLUTION';
+    gameState.evolution = {
+        mon,
+        oldKey: mon.speciesKey,
+        oldName: mon.name,
+        newKey: targetKey,
+        timer: 0,
+        phase: 'FLASH',
+        pendingGymWin
+    };
+}
+
+function finishEvolution() {
+    const ev = gameState.evolution;
+    if (!ev) return;
+    const newSpec = SPECIES[ev.newKey];
+    const mon = ev.mon;
+    mon.speciesKey = ev.newKey;
+    mon.name = newSpec.name;
+    mon.maxHp = newSpec.hp + mon.level * 3;
+    mon.hp = mon.maxHp;
+    mon.atk = newSpec.atk + Math.floor(mon.level * 1.4);
+    mon.def = newSpec.def + Math.floor(mon.level * 1.3);
+    mon.spd = newSpec.spd + Math.floor(mon.level * 1.3);
+    mon.moves = JSON.parse(JSON.stringify(newSpec.moves));
+    ev.phase = 'DONE';
+    sfx.levelUp();
+    updateWebSidebarUI();
+}
+
+// 11. 像素精靈繪製與遊戲畫面渲染引擎
+function drawPixelMatrix(matrix, dx, dy, scale = 1, silhouetteColor = null) {
+    if (!matrix) return;
+    for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r];
+        for (let c = 0; c < row.length; c++) {
+            const ch = row[c];
+            if (ch === '.' || !COLOR_MAP[ch]) continue;
+            ctx.fillStyle = silhouetteColor || COLOR_MAP[ch];
+            ctx.fillRect(Math.floor(dx + c * scale), Math.floor(dy + r * scale), Math.ceil(scale), Math.ceil(scale));
+        }
+    }
+}
+
+function drawTile(tileId, px, py) {
+    if (tileId === 0 || tileId === 3) {
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(px + 4, py + 5, 2, 2);
+        ctx.fillRect(px + 16, py + 15, 2, 2);
+        if (tileId === 3) {
+            const sway = Math.sin(gameState.frame * 0.08 + px) * 1.5;
+            ctx.fillStyle = '#15803d';
+            for (let i = 0; i < 3; i++) {
+                const bx = px + 3 + i * 7 + sway;
+                ctx.fillRect(bx, py + 6, 4, 14);
+                ctx.fillStyle = '#166534';
+                ctx.fillRect(bx + 1, py + 4, 2, 16);
+                ctx.fillStyle = '#15803d';
+            }
+        }
+    } else if (tileId === 1) {
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + 9, py + 14, 6, 9);
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.arc(px + 12, py + 10, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(px + 11, py + 8, 7, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (tileId === 2) {
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(px + 5, py + 7, 2, 2);
+        ctx.fillRect(px + 15, py + 17, 2, 2);
+    } else if (tileId === 4) {
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        const wave = ((gameState.frame >> 4) + (px >> 3)) % 2 === 0 ? 4 : 12;
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(px + wave, py + 8, 6, 2);
+        ctx.fillRect(px + 4, py + 18, 6, 2);
+    } else if (tileId === 5) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+    } else if (tileId === 6) {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(px, py + 18, TILE_SIZE, 6);
+    } else if (tileId === 7) {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px, py + 18, TILE_SIZE, 6);
+    } else if (tileId === 8) {
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(px + 3, py + 2, TILE_SIZE - 6, TILE_SIZE - 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(px + 15, py + 12, 2, 2);
+    } else if (tileId === 9) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(px, py, 12, 12);
+        ctx.fillRect(px + 12, py + 12, 12, 12);
+    } else if (tileId === 10) {
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(px + 1, py + 3, TILE_SIZE - 2, TILE_SIZE - 4);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(px + 3, py + 5, TILE_SIZE - 6, 10);
+    } else if (tileId === 11 || tileId === 12 || tileId === 13) {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(px, py + 6, TILE_SIZE, 16);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(px + 12, py + 10, 5, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px + 12, py + 10, 5, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(px + 7, py + 9, 10, 2);
+    } else if (tileId === 14) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#f472b6';
+        ctx.fillRect(px + 6, py + 4, 12, 14);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(px + 8, py + 6, 8, 7);
+    } else if (tileId === 15) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + 6, py + 4, 12, 14);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(px + 8, py + 6, 8, 7);
+    } else if (tileId === 16) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+        if (gameState.healAnimTimer > 0 && (gameState.frame >> 2) % 2 === 0) {
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(px + 6, py + 6, 4, 4);
+            ctx.fillRect(px + 14, py + 6, 4, 4);
+            ctx.fillRect(px + 6, py + 14, 4, 4);
+            ctx.fillRect(px + 14, py + 14, 4, 4);
+        }
+    } else if (tileId === 17) {
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + 10, py + 12, 4, 10);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(px + 4, py + 4, 16, 10);
+    }
+}
+
+function drawDialogBox(text) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(6, 152, 228, 58);
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(7, 153, 226, 56);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10, 156, 220, 50);
+
+    ctx.fillStyle = '#18181b';
+    ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+    const maxCharsPerLine = 19;
+    const lines = [];
+    for (let i = 0; i < text.length; i += maxCharsPerLine) {
+        lines.push(text.slice(i, i + maxCharsPerLine));
+    }
+    lines.slice(0, 3).forEach((line, idx) => {
+        ctx.fillText(line, 16, 171 + idx * 14);
+    });
+
+    if ((gameState.frame >> 4) % 2 === 0) {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText('▼', 218, 201);
+    }
+}
+
+function drawTitleScreen() {
+    const grad = ctx.createLinearGradient(0, 0, 0, 216);
+    grad.addColorStop(0, '#7f1d1d');
+    grad.addColorStop(0.55, '#dc2626');
+    grad.addColorStop(1, '#18181b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 240, 216);
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('口袋怪獸：紅蓮冒險', 120, 38);
+
+    ctx.fillStyle = '#fecaca';
+    ctx.font = 'bold 9px Inter, sans-serif';
+    ctx.fillText('POCKET CRIMSON · FIRE RED VERSION', 120, 53);
+
+    const bounce = Math.sin(gameState.frame * 0.08) * 3;
+    drawPixelMatrix(SPECIES.charmander.front, 88, 66 + bounce, 2.6);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillRect(36, 134, 168, 56);
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(36, 134, 168, 56);
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+    if (gameState.hasSave) {
+        ctx.fillStyle = gameState.titleCursor === 0 ? '#facc15' : '#e2e8f0';
+        ctx.fillText((gameState.titleCursor === 0 ? '▶ ' : '   ') + '繼續冒險 (讀取紀錄)', 50, 156);
+        ctx.fillStyle = gameState.titleCursor === 1 ? '#facc15' : '#e2e8f0';
+        ctx.fillText((gameState.titleCursor === 1 ? '▶ ' : '   ') + '新的冒險 (重新開始)', 50, 176);
+    } else {
+        ctx.fillStyle = '#facc15';
+        ctx.fillText('▶ 開始冒險 (按 A 鍵)', 60, 166);
+    }
+    ctx.textAlign = 'left';
+}
+
+function drawOverworld() {
+    const p = gameState.player;
+    const m = MAPS[p.map];
+    if (gameState.healAnimTimer > 0) gameState.healAnimTimer--;
+
+    let camX = p.x - Math.floor(VIEW_COLS / 2);
+    let camY = p.y - Math.floor(VIEW_ROWS / 2);
+    camX = Math.max(0, Math.min(m.cols - VIEW_COLS, camX));
+    camY = Math.max(0, Math.min(m.rows - VIEW_ROWS, camY));
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 240, 216);
+
+    for (let r = 0; r < VIEW_ROWS; r++) {
+        for (let c = 0; c < VIEW_COLS; c++) {
+            const mr = camY + r;
+            const mc = camX + c;
+            if (mr < m.rows && mc < m.cols) {
+                drawTile(m.grid[mr][mc], c * TILE_SIZE, r * TILE_SIZE);
+            }
+        }
+    }
+
+    const screenPx = (p.x - camX) * TILE_SIZE;
+    const screenPy = (p.y - camY) * TILE_SIZE;
+    const bob = p.stepToggle ? -1 : 0;
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(screenPx + 12, screenPy + 21, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelMatrix(PLAYER_SPRITES[p.dir] || PLAYER_SPRITES.down, screenPx + 2, screenPy + 1 + bob, 1.25);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+    ctx.fillRect(0, 0, 240, 16);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 9px "Noto Sans TC", sans-serif';
+    ctx.fillText(`📍 ${m.name}`, 6, 11);
+    if (gameState.badges.boulder) {
+        ctx.fillStyle = '#facc15';
+        ctx.fillText('🏅 灰色徽章', 175, 11);
+    }
+
+    if (gameState.dialog.active) {
+        if (gameState.dialog.charIndex < gameState.dialog.text.length && gameState.frame % 2 === 0) {
+            gameState.dialog.charIndex++;
+        }
+        drawDialogBox(gameState.dialog.text.slice(0, gameState.dialog.charIndex));
+    }
+}
+
+function drawBattle() {
+    const b = gameState.battle;
+    if (!b) return;
+
+    // 天空與場地背景
+    ctx.fillStyle = b.isGym ? '#334155' : '#bae6fd';
+    ctx.fillRect(0, 0, 240, 148);
+    ctx.fillStyle = b.isGym ? '#64748b' : '#86efac';
+    ctx.fillRect(0, 88, 240, 60);
+
+    // 敵我站台
+    ctx.fillStyle = b.isGym ? '#475569' : '#4ade80';
+    ctx.beginPath();
+    ctx.ellipse(176, 78, 44, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(62, 136, 52, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 敵方精靈或精靈球動畫
+    const eSpec = SPECIES[b.enemy.speciesKey];
+    if (b.ballAnim) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(176, 66, 8, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(176, 66, 8, 0, Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#18181b';
+        ctx.strokeRect(168, 65, 16, 2);
+    } else if (eSpec) {
+        const shakeX = (b.fxTimer > 0 && b.fxTarget === 'enemy') ? ((b.fxTimer % 2 === 0) ? -3 : 3) : 0;
+        drawPixelMatrix(eSpec.front, 146 + shakeX, 24, 2.3);
+    }
+
+    // 我方精靈背後立繪
+    const pSpec = SPECIES[b.playerMon.speciesKey];
+    if (pSpec) {
+        const shakeX = (b.fxTimer > 0 && b.fxTarget === 'player') ? ((b.fxTimer % 2 === 0) ? -3 : 3) : 0;
+        drawPixelMatrix(pSpec.back, 28 + shakeX, 82, 2.6);
+    }
+
+    // 招式粒子閃光
+    if (b.fxTimer > 0) {
+        b.fxTimer--;
+        ctx.fillStyle = b.fxColor;
+        const cx = b.fxTarget === 'enemy' ? 176 : 62;
+        const cy = b.fxTarget === 'enemy' ? 54 : 112;
+        for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI / 3) + b.fxTimer * 0.3;
+            ctx.fillRect(cx + Math.cos(ang) * 16, cy + Math.sin(ang) * 12, 5, 5);
+        }
+    }
+
+    // 敵方血條 HUD
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(8, 10, 114, 34);
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 10, 114, 34);
+    ctx.fillStyle = '#18181b';
+    ctx.font = 'bold 9px "Noto Sans TC", sans-serif';
+    ctx.fillText(`${b.enemy.name}  Lv.${b.enemy.level}`, 14, 22);
+    const eRatio = Math.max(0, b.enemy.hp / b.enemy.maxHp);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(34, 28, 80, 6);
+    ctx.fillStyle = eRatio > 0.5 ? '#22c55e' : eRatio > 0.2 ? '#facc15' : '#ef4444';
+    ctx.fillRect(34, 28, Math.floor(80 * eRatio), 6);
+    ctx.fillStyle = '#d97706';
+    ctx.fillText('HP', 14, 34);
+
+    // 我方血條與經驗值 HUD
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(118, 96, 116, 44);
+    ctx.strokeStyle = '#18181b';
+    ctx.strokeRect(118, 96, 116, 44);
+    ctx.fillStyle = '#18181b';
+    ctx.fillText(`${b.playerMon.name} Lv.${b.playerMon.level}`, 124, 108);
+    const pRatio = Math.max(0, b.playerMon.hp / b.playerMon.maxHp);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(144, 114, 82, 6);
+    ctx.fillStyle = pRatio > 0.5 ? '#22c55e' : pRatio > 0.2 ? '#facc15' : '#ef4444';
+    ctx.fillRect(144, 114, Math.floor(82 * pRatio), 6);
+    ctx.fillStyle = '#18181b';
+    ctx.font = 'bold 8px Inter, sans-serif';
+    ctx.fillText(`${b.playerMon.hp}/${b.playerMon.maxHp}`, 176, 130);
+    // 藍色 EXP 條
+    const expRatio = Math.min(1, b.playerMon.exp / b.playerMon.nextExp);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(144, 134, 82, 3);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(144, 134, Math.floor(82 * expRatio), 3);
+
+    // 下方指令/訊息面板
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 148, 240, 68);
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 149, 238, 66);
+
+    if (b.busy || b.menuState === 'MSG') {
+        ctx.fillStyle = '#18181b';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText(b.message.slice(0, 20), 12, 174);
+        if (b.message.length > 20) ctx.fillText(b.message.slice(20, 40), 12, 192);
+    } else if (b.menuState === 'MAIN') {
+        ctx.fillStyle = '#18181b';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText(b.message.slice(0, 11), 10, 174);
+        if (b.message.length > 11) ctx.fillText(b.message.slice(11, 22), 10, 192);
+
+        ctx.strokeRect(126, 151, 111, 62);
+        const opts = ['戰鬪', '背包', '精靈', '逃跑'];
+        opts.forEach((opt, idx) => {
+            const ox = 136 + (idx % 2) * 52;
+            const oy = 174 + Math.floor(idx / 2) * 24;
+            ctx.fillStyle = b.cursor === idx ? '#dc2626' : '#18181b';
+            ctx.fillText((b.cursor === idx ? '▶' : ' ') + opt, ox, oy);
+        });
+    } else if (b.menuState === 'FIGHT') {
+        ctx.fillStyle = '#18181b';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        b.playerMon.moves.forEach((mv, idx) => {
+            const oy = 174 + idx * 22;
+            ctx.fillStyle = b.cursor === idx ? '#dc2626' : '#18181b';
+            ctx.fillText((b.cursor === idx ? '▶ ' : '   ') + `${mv.name} [${mv.type}]`, 14, oy);
+        });
+    } else if (b.menuState === 'BAG') {
+        ctx.fillStyle = '#18181b';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        const items = [
+            `精靈球 x${gameState.bag.pokeball}`,
+            `傷藥   x${gameState.bag.potion}`
+        ];
+        items.forEach((it, idx) => {
+            const oy = 174 + idx * 22;
+            ctx.fillStyle = b.cursor === idx ? '#dc2626' : '#18181b';
+            ctx.fillText((b.cursor === idx ? '▶ ' : '   ') + it, 14, oy);
+        });
+    }
+}
+
+function drawEvolutionScreen() {
+    const ev = gameState.evolution;
+    if (!ev) return;
+    ev.timer++;
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, 240, 216);
+
+    // 星光粒子
+    ctx.fillStyle = '#fef08a';
+    for (let i = 0; i < 14; i++) {
+        const sx = (i * 37 + ev.timer * 2) % 240;
+        const sy = (i * 29 + ev.timer) % 150;
+        ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    if (ev.phase === 'FLASH') {
+        const showNew = ev.timer > 60 && ((ev.timer >> 2) % 2 === 0);
+        const spec = SPECIES[showNew ? ev.newKey : ev.oldKey];
+        const silhouette = ev.timer > 30 && ev.timer < 115 ? '#ffffff' : null;
+        if (spec) drawPixelMatrix(spec.front, 84, 42, 3.0, silhouette);
+        drawDialogBox(`什麼！？ ${ev.oldName} 的樣子正在發生變化...`);
+        if (ev.timer >= 125) {
+            finishEvolution();
+        }
+    } else {
+        const spec = SPECIES[ev.newKey];
+        if (spec) drawPixelMatrix(spec.front, 84, 42, 3.0);
+        drawDialogBox(`恭喜！${ev.oldName} 進化成 ${spec.name} 了！(按 A 繼續)`);
+    }
+}
+
+// 12. 輸入控制系統（虛擬按鍵 + 鍵盤）
+function handleVirtualDir(dir) {
+    sfx.init();
+    if (gameState.screen === 'TITLE') {
+        if (gameState.hasSave && (dir === 'up' || dir === 'down')) {
+            gameState.titleCursor = gameState.titleCursor === 0 ? 1 : 0;
+            sfx.blip();
+        }
+        return;
+    }
+    if (gameState.screen === 'OVERWORLD') {
+        tryMovePlayer(dir);
+        return;
+    }
+    if (gameState.screen === 'BATTLE' && gameState.battle && !gameState.battle.busy) {
+        const b = gameState.battle;
+        if (b.menuState === 'MAIN') {
+            if (dir === 'left' || dir === 'right') b.cursor ^= 1;
+            if (dir === 'up' || dir === 'down') b.cursor ^= 2;
+            sfx.blip();
+        } else if (b.menuState === 'FIGHT') {
+            const max = b.playerMon.moves.length;
+            if (dir === 'up' || dir === 'down') b.cursor = (b.cursor + 1) % max;
+            sfx.blip();
+        } else if (b.menuState === 'BAG') {
+            if (dir === 'up' || dir === 'down') b.cursor = b.cursor === 0 ? 1 : 0;
+            sfx.blip();
+        }
+    }
+}
+
+function handleActionButton() {
+    sfx.init();
+    if (gameState.screen === 'TITLE') {
+        if (gameState.hasSave && gameState.titleCursor === 0) {
+            loadGameProgress();
+        } else {
+            startNewGame();
+        }
+        return;
+    }
+    if (gameState.screen === 'EVOLUTION' && gameState.evolution && gameState.evolution.phase === 'DONE') {
+        const wasGym = gameState.evolution.pendingGymWin;
+        gameState.evolution = null;
+        gameState.screen = 'OVERWORLD';
+        if (wasGym) {
+            gameState.badges.boulder = true;
+            updateWebSidebarUI();
+            showDialog([
+                '館主小剛：真是太精彩了！這枚「灰色徽章」請收下吧！',
+                '恭喜赤紅制霸深灰道館！'
+            ]);
+        }
+        return;
+    }
+    if (gameState.screen === 'OVERWORLD') {
+        if (gameState.dialog.active) {
+            advanceDialog();
+        } else {
+            interactFrontTile();
+        }
+        return;
+    }
+    if (gameState.screen === 'BATTLE' && gameState.battle && !gameState.battle.busy) {
+        const b = gameState.battle;
+        if (b.menuState === 'MAIN') {
+            sfx.blip();
+            if (b.cursor === 0) {
+                b.menuState = 'FIGHT';
+                b.cursor = 0;
+            } else if (b.cursor === 1) {
+                b.menuState = 'BAG';
+                b.cursor = 0;
+            } else if (b.cursor === 2) {
+                if (gameState.team.length > 1) {
+                    rotateLeadPokemon();
+                    b.playerMon = gameState.team[0];
+                    b.message = `上吧！${b.playerMon.name}！要做什麼？`;
+                } else {
+                    b.message = '目前沒有其他可替換的夥伴！';
+                }
+            } else if (b.cursor === 3) {
+                if (b.isGym) {
+                    sfx.bump();
+                    b.message = '道館對戰中不能逃跑！';
+                } else {
+                    b.busy = true;
+                    b.message = '順利逃走了！';
+                    setTimeout(() => {
+                        gameState.battle = null;
+                        gameState.screen = 'OVERWORLD';
+                    }, 600);
+                }
+            }
+        } else if (b.menuState === 'FIGHT') {
+            executePlayerMove(b.cursor);
+        } else if (b.menuState === 'BAG') {
+            useBattleItem(b.cursor === 0 ? 'pokeball' : 'potion');
+        }
+    }
+}
+
+function handleCancelButton() {
+    sfx.init();
+    if (gameState.screen === 'EVOLUTION' && gameState.evolution && gameState.evolution.phase === 'DONE') {
+        handleActionButton();
+        return;
+    }
+    if (gameState.screen === 'OVERWORLD' && gameState.dialog.active) {
+        advanceDialog();
+        return;
+    }
+    if (gameState.screen === 'BATTLE' && gameState.battle) {
+        const b = gameState.battle;
+        if (b.menuState === 'FIGHT' || b.menuState === 'BAG') {
+            b.menuState = 'MAIN';
+            b.cursor = 0;
+            sfx.blip();
+        }
+    }
+}
+
+function rotateLeadPokemon() {
+    if (gameState.team.length <= 1) {
+        showToastMsg('⚠️ 需要 2 隻以上夥伴才能換位');
+        return;
+    }
+    const first = gameState.team.shift();
+    gameState.team.push(first);
+    sfx.blip();
+    updateWebSidebarUI();
+    showToastMsg(`🔄 已將 ${gameState.team[0].name} 調至第一位！`);
+}
+
+function toggleMonoMode() {
+    gameState.monoMode = !gameState.monoMode;
+    canvas.classList.toggle('gb-mono', gameState.monoMode);
+    const btn = document.getElementById('btnMonoToggle');
+    if (btn) btn.textContent = gameState.monoMode ? '🏁 畫面: 黑白' : '🎨 畫面: 全彩';
+    sfx.blip();
+}
+
+function toggleAudioMute() {
+    sfx.muted = !sfx.muted;
+    const btn = document.getElementById('btnAudioToggle');
+    if (btn) btn.textContent = sfx.muted ? '🔇 音效: 關' : '🔊 音效: 開';
+    if (!sfx.muted) sfx.blip();
+}
+
+window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+        e.preventDefault();
+    }
+    if (key === 'arrowup' || key === 'w') handleVirtualDir('up');
+    else if (key === 'arrowdown' || key === 's') handleVirtualDir('down');
+    else if (key === 'arrowleft' || key === 'a') handleVirtualDir('left');
+    else if (key === 'arrowright' || key === 'd') handleVirtualDir('right');
+    else if (key === 'z' || key === 'enter' || key === ' ') handleActionButton();
+    else if (key === 'x' || key === 'escape') handleCancelButton();
+});
+
+// 13. 網站側邊欄、任務清單與圖鑑渲染同步
+function updateWebSidebarUI() {
+    const locEl = document.getElementById('sidebarLocation');
+    if (locEl && MAPS[gameState.player.map]) locEl.textContent = MAPS[gameState.player.map].name;
+
+    const ballsEl = document.getElementById('bagBalls');
+    const potionsEl = document.getElementById('bagPotions');
+    if (ballsEl) ballsEl.textContent = `x${gameState.bag.pokeball}`;
+    if (potionsEl) potionsEl.textContent = `x${gameState.bag.potion}`;
+
+    const countEl = document.getElementById('sidebarTeamCount');
+    if (countEl) countEl.textContent = `${gameState.team.length} / 6`;
+
+    const listEl = document.getElementById('sidebarTeamList');
+    const trainerTeamEl = document.getElementById('trainerTeamList');
+    if (listEl) {
+        if (gameState.team.length === 0) {
+            listEl.innerHTML = '<p class="py-3 text-center bg-slate-900/60 rounded-xl">尚未領取初始寶可夢</p>';
+        } else {
+            listEl.innerHTML = gameState.team.map((pk, idx) => {
+                const pct = Math.max(0, Math.round((pk.hp / pk.maxHp) * 100));
+                return `
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border ${idx === 0 ? 'border-amber-500/60' : 'border-slate-800'}">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-white">${idx === 0 ? '⭐ ' : ''}${pk.name} <span class="text-[10px] text-amber-400">Lv.${pk.level}</span></span>
+                            <span class="text-[10px] text-slate-400">${pk.hp}/${pk.maxHp}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full ${pct > 50 ? 'bg-emerald-500' : pct > 20 ? 'bg-amber-400' : 'bg-red-500'}" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    if (trainerTeamEl) {
+        trainerTeamEl.innerHTML = gameState.team.length === 0
+            ? '<p class="text-xs text-slate-400">尚未領取夥伴</p>'
+            : gameState.team.map(pk => `
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-white text-sm">${pk.name} <span class="text-xs text-amber-400">Lv.${pk.level}</span></div>
+                        <div class="text-[11px] text-slate-400">屬性：${pk.type} ｜ HP：${pk.hp}/${pk.maxHp}</div>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // 任務清單勾選狀態
+    const q1 = document.getElementById('quest1');
+    const q2 = document.getElementById('quest2');
+    const q4 = document.getElementById('quest4');
+    if (q1 && gameState.team.length > 0) q1.firstElementChild.textContent = '✅';
+    if (q2 && gameState.team.length > 1) q2.firstElementChild.textContent = '✅';
+    if (q4 && gameState.badges.boulder) q4.firstElementChild.textContent = '✅';
+
+    const badgeSlot = document.getElementById('trainerBadgeSlot');
+    if (badgeSlot && gameState.badges.boulder) {
+        badgeSlot.className = 'px-4 py-2 rounded-xl bg-amber-950/60 border border-amber-500 text-xs font-bold text-amber-300';
+        badgeSlot.textContent = '🏅 持有徽章：1 / 1 (已獲得灰色徽章！)';
+    }
+}
+
+function renderSpriteToCanvas(targetCanvas, matrix, scale = 3) {
+    if (!targetCanvas || !matrix) return;
+    const tctx = targetCanvas.getContext('2d');
+    tctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+    const offsetX = Math.floor((targetCanvas.width - matrix[0].length * scale) / 2);
+    const offsetY = Math.floor((targetCanvas.height - matrix.length * scale) / 2);
+    for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+            const ch = matrix[r][c];
+            if (ch !== '.' && COLOR_MAP[ch]) {
+                tctx.fillStyle = COLOR_MAP[ch];
+                tctx.fillRect(offsetX + c * scale, offsetY + r * scale, scale, scale);
+            }
+        }
+    }
+}
+
+function renderPokedexCards() {
+    const grid = document.getElementById('pokedexGrid');
+    if (grid) {
+        grid.innerHTML = Object.entries(SPECIES).map(([key, sp]) => `
+            <div class="web-card rounded-2xl p-4 border border-slate-800 flex flex-col items-center text-center">
+                <span class="self-start text-[10px] font-mono text-slate-400">No.${String(sp.id).padStart(3, '0')}</span>
+                <canvas id="dex-cv-${key}" width="72" height="72" class="my-2 bg-slate-900/90 rounded-xl border border-slate-700/70"></canvas>
+                <div class="font-bold text-white text-sm">${sp.name}</div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 mt-1">${sp.type}屬性</span>
+                <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">${sp.desc}</p>
+            </div>
+        `).join('');
+
+        Object.entries(SPECIES).forEach(([key, sp]) => {
+            renderSpriteToCanvas(document.getElementById(`dex-cv-${key}`), sp.front, 3);
+        });
+    }
+
+    const redCv = document.getElementById('redAvatarCanvas');
+    if (redCv) renderSpriteToCanvas(redCv, PLAYER_SPRITES.down, 3);
+}
+
+// 14. 主遊戲動畫迴圈
+function gameLoop() {
+    gameState.frame++;
+
+    if (gameState.screen === 'TITLE') {
+        drawTitleScreen();
+    } else if (gameState.screen === 'TRANSITION') {
+        gameState.transitionTimer--;
+        ctx.fillStyle = (gameState.transitionTimer % 4 < 2) ? '#ffffff' : '#18181b';
+        ctx.fillRect(0, 0, 240, 216);
+        if (gameState.transitionTimer <= 0) {
+            gameState.battle = gameState.pendingBattle;
+            gameState.pendingBattle = null;
+            gameState.screen = 'BATTLE';
+        }
+    } else if (gameState.screen === 'OVERWORLD') {
+        drawOverworld();
+    } else if (gameState.screen === 'BATTLE') {
+        drawBattle();
+    } else if (gameState.screen === 'EVOLUTION') {
+        drawEvolutionScreen();
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+checkSaveExists();
+updateWebSidebarUI();
+renderPokedexCards();
+requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
